@@ -1,0 +1,990 @@
+:root {
+  /* ── Tier-2 SEMANTIC tokens — the vocabulary screens should consume long-term. ──────────────────
+   * Two-tier theming (see nocturne-migration-plan). This block holds the semantic layer; the ten
+   * historical names below (--bg/--surface-hi/--text-hi/--mint/--card-face/--ink/--red/…) are frozen
+   * as ALIASES onto these semantics, so all 20 sibling sheets keep working untouched while a theme
+   * only ever needs to redefine the semantic values. Adding a theme = one html[data-theme=…] block.
+   *
+   * STEP 2 (this commit): values are the NOCTURNE graphite + champagne palette (the shipped default).
+   * The four pinned roles are held: --text-hi pure white, --positive mint + --ring-active mint alpha,
+   * and --signal (champagne) stays UNCONSUMED so it cannot leak into the anomaly-verdict subtree yet.
+   *
+   * Pinned roles the e2e suite enforces (never break without deliberately updating the test):
+   *   --text-hi MUST stay pure #FFFFFF (interaction.spec: the pot).
+   *   --positive MUST stay mint #3DDC97 / its rgba (gameplay+interaction+anomaly: to-act/passed-gate).
+   *   --signal (champagne) must NEVER enter the anomaly-verdict subtree (reddish detector). */
+  --page:      #0A0B0D;   /* graphite page background   (alias target of --bg) */
+  --surface:   #111318;   /* raised surface                                    */
+  --surface-2: #161A20;   /* higher surface          (alias target of --surface-hi, 72 refs) */
+  --raise:     #1C2128;   /* hover/lifted surface    (alias target of --surface-hover) */
+
+  --text-hi:   #FFFFFF;   /* PINNED pure white (pot). Not softened to Nocturne #EAEDF1. */
+  --text-lo:   #9AA2AC;   /* secondary text (197 refs) — Nocturne ink-2 */
+  --text-lo-2: #636A74;   /* tertiary text — Nocturne ink-3 */
+
+  --positive:  #3DDC97;   /* mint — PINNED by 3 e2e (to-act/positive/passed-gate). NEVER champagne. */
+  --signal:    #D9B676;   /* champagne accent — NEW value, consumed NOWHERE yet (see Step 4/later). */
+  --signal-dim:    rgba(217, 182, 118, 0.16);
+  --signal-strong: rgba(217, 182, 118, 0.42);
+  --suit-red:  #E4635A;   /* softer Nocturne loss/suit red (alias target of --red) */
+
+  --rule:      rgba(234, 237, 241, 0.08);   /* hairline rules — Nocturne */
+  --rule-soft: rgba(234, 237, 241, 0.045);
+  --edge:      rgba(234, 237, 241, 0.16);
+  --glow:      rgba(234, 237, 241, 0.07);
+
+  /* The LIGHT-CHIP pair: a light pill with dark text, used by the "loud selected" idiom (position /
+   * drill-kind selectors, dealer/blind badges) and a handful of light panels. NOT the playing card —
+   * these deliberately stay light so those inverted chips keep reading as accents. */
+  --card-face: #FAFAFA;
+  --card-ink:  #0A0A0A;   /* dark text ON the light chip (alias target of --ink) */
+
+  /* The PLAYING CARD face — the Nocturne dark card (a gradient with a lit top edge, per the lab
+   * anchor), used ONLY by .card / .card-back below. Split from --card-face so the felt-dark card and
+   * the light chip are independent. --play-card-ink is the light glyph on the dark face. */
+  --play-card-a:   #20242B;   /* face gradient top */
+  --play-card-b:   #171A20;   /* face gradient bottom */
+  --play-card-top: rgba(234, 237, 241, 0.14);   /* lit top edge */
+  --play-card-ink: #EAEDF1;   /* rank/pip glyph on the dark face */
+
+  --chip-blind: #E8E24A;  /* no semantic equivalent; unchanged */
+
+  /* ── Legacy ALIASES — frozen; a theme never redefines these, only the semantics above. ── */
+  --bg:            var(--page);
+  --surface-hi:    var(--surface-2);
+  --surface-hover: var(--raise);
+  --mint:          var(--positive);
+  --red:           var(--suit-red);
+  --ink:           var(--card-ink);
+
+  /* ── Visual-fidelity tokens (premium, restrained). Global so every sibling sheet reuses them. ──
+   * One reconciled set: three audit passes each proposed --elev/--ease/--focus-ring; these are the
+   * merged canonical values. Motion is transform/opacity only, 140-200ms, and disabled under
+   * prefers-reduced-motion below. Shadows layer a faint top hairline over depth so surfaces read as
+   * lifted off the black rather than outlined. */
+  --elev-1: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 3px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.36);
+  --elev-2: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 4px rgba(0, 0, 0, 0.55), 0 14px 32px rgba(0, 0, 0, 0.42);
+  --ring-active: 0 0 0 2px rgba(61, 220, 151, 0.4);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--text-hi);
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Dealer-pitch easing + duration for the corner-deal card animation (Step 4). Defined here so the
+   * value is theme-invariant; unused until the deal keyframe adopts it. */
+  --spring: linear(0, 0.05, 0.17, 0.34, 0.53, 0.69, 0.81, 0.89, 0.94, 0.97, 0.986, 0.995, 1);
+  --deal-dur: 520ms;
+  --motion-fast: 140ms;
+  --motion-panel: 200ms;
+  /* The GATE (state 4) self-explanation budget. Mirrors GATE_BUDGET_MS in table.ts, which owns the
+   * real deadline; this only drives the budget bar's drain so the two stay visually in sync. */
+  --gate-budget: 8000ms;
+
+  font-family: system-ui, 'Poppins', 'SF Pro Rounded', -apple-system, sans-serif;
+  color: var(--text-hi);
+  background: var(--bg);
+}
+
+/* ── Alternate themes. A theme is EXACTLY one block: it overrides only colour-family semantics and
+ * inherits everything else (--positive, --signal, --text-hi, card faces, and ALL geometry/motion) from
+ * :root, which is what guarantees a theme switch changes paint only, never layout. Adding a theme is
+ * this one block plus its id in store.ts's THEMES set — no per-screen edits. Graphite is :root (no
+ * attribute). Keep --positive/--text-hi out of theme blocks so the e2e colour pins hold everywhere. */
+html[data-theme='obsidian'] {
+  --page: #050506;
+  --surface: #0C0D10;
+  --surface-2: #121317;
+  --raise: #181A1F;
+  --text-lo: #98A0AA;
+  --text-lo-2: #565C66;
+  --suit-red: #EA6A60;
+  --rule: rgba(242, 244, 247, 0.07);
+  --rule-soft: rgba(242, 244, 247, 0.04);
+  --edge: rgba(242, 244, 247, 0.15);
+  --glow: rgba(242, 244, 247, 0.06);
+  --play-card-a: #191B20;
+  --play-card-b: #0D0E12;
+  --play-card-top: rgba(242, 244, 247, 0.12);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── Card ─── */
+.card {
+  width: 68px;
+  height: 92px;
+  border-radius: 14px;
+  /* Nocturne dark playing card: a soft top-to-bottom gradient with a lit top edge and a hairline
+   * border, so the card reads as a lifted object on the felt (matches the lab anchor). */
+  background: linear-gradient(180deg, var(--play-card-a), var(--play-card-b));
+  border: 1px solid var(--rule);
+  border-top: 1px solid var(--play-card-top);
+  box-shadow: 0 6px 20px -12px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 10px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.card.small {
+  width: 48px;
+  height: 65px;
+  border-radius: 10px;
+  padding: 5px 7px;
+}
+
+.card-rank {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--play-card-ink);
+}
+
+.card.small .card-rank {
+  font-size: 20px;
+}
+
+.card-pip {
+  font-size: 18px;
+  line-height: 1;
+  color: var(--play-card-ink);
+  margin-top: 2px;
+}
+
+.card.small .card-pip {
+  font-size: 13px;
+}
+
+.card.red .card-rank,
+.card.red .card-pip {
+  color: var(--red);
+}
+
+.card-back {
+  width: 68px;
+  height: 92px;
+  border-radius: 14px;
+  /* Dark hatch on the Nocturne card back: the felt-dark face with a faint lit diagonal, so a face-down
+   * card is unmistakably a card without going bright white against the table. */
+  background: repeating-linear-gradient(
+    45deg,
+    var(--play-card-b),
+    var(--play-card-b) 3px,
+    var(--play-card-a) 3px,
+    var(--play-card-a) 6px
+  );
+  border: 1px solid var(--rule);
+  border-top: 1px solid var(--play-card-top);
+  flex-shrink: 0;
+}
+
+.card-back.small {
+  width: 48px;
+  height: 65px;
+  border-radius: 10px;
+}
+
+/* ─── Button ─── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text-hi);
+  font-size: 15px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.btn:hover {
+  background: var(--surface-hi);
+}
+
+.btn:active {
+  opacity: 0.85;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* ─── Seat ─── */
+.seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.seat-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface-hi);
+}
+
+.seat-name {
+  font-size: 12px;
+  color: var(--text-lo);
+}
+
+.seat-stack {
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--text-hi);
+}
+
+/* ─── Dealer & Blind ─── */
+.dealer-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--text-hi);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.blind-chip {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--chip-blind);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── Board & Pot ─── */
+.board {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+/*
+ * The pot governs every price decision at the table, yet it used to render dimmer and lighter than the
+ * seat stacks beside it — an inverted hierarchy. Full ink and medium weight make it the dominant number
+ * of the street. Size is unchanged (14px), so no rect moves; text-hi is an existing token, not a colour.
+ */
+.pot {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-hi);
+  text-align: center;
+}
+
+/* ─── Stats ─── */
+.stat-label {
+  font-size: 12px;
+  color: var(--text-lo);
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 300;
+  color: var(--text-hi);
+}
+
+/* ─── Home ─── */
+.bankroll {
+  font-size: 48px;
+  font-weight: 300;
+  color: var(--text-hi);
+}
+
+
+.tab {
+  flex: 1;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text-lo);
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  transition: color var(--motion-fast) var(--ease-out);
+}
+
+.tab:hover {
+  color: var(--text-hi);
+}
+
+/* ─── List Row ─── */
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--surface-hi);
+}
+
+.list-row:last-child {
+  border-bottom: none;
+}
+
+/* ─── App shell ─── */
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.tabs {
+  display: flex;
+  padding: 12px 20px;
+  /* No drawn rule under the nav: the active tab's --surface-hi fill and the .screen padding already
+   * demarcate it, so a full-width hairline on pure black was chrome noise. Removal only shrinks the bar
+   * (never adds height); no e2e pins this border. */
+}
+
+.tab[data-active='true'] {
+  color: var(--text-hi);
+  background: var(--surface-hi);
+}
+
+.screen {
+  flex: 1;
+  padding: 20px;
+}
+
+/* Present in the accessibility tree and readable by screen readers, but removed from the visual layout
+ * and taking no space. The standard clip-rect pattern (not display:none / visibility:hidden, which also
+ * hide from assistive tech). Used for the coach verdict's aria-live announcer. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ─── Table screen (R2) ─── */
+.table-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.seats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.seat {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid transparent;
+}
+
+.seat[data-to-act='true'] {
+  border-color: var(--mint);
+}
+
+.seat[data-folded='true'] {
+  opacity: 0.4;
+}
+
+/*
+ * Out of the game, not out of the hand. A busted seat is also folded, so it must be told apart
+ * from a seat that merely folded this hand — hence a dimmer pod AND a dashed edge AND the words
+ * below, rather than a shade of grey a learner has to compare against another pod to notice.
+ * After the folded rule: equal specificity, so this has to win.
+ */
+.seat[data-out='true'] {
+  opacity: 0.22;
+  border-style: dashed;
+  border-color: var(--text-lo);
+}
+
+.seat-out {
+  font-size: 10px;
+  color: var(--text-lo);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.seat-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-hi);
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+}
+
+.seat-archetype {
+  font-size: 11px;
+  color: var(--text-lo);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.seat-committed {
+  font-size: 12px;
+  color: var(--chip-blind);
+}
+
+/* Villain table-talk: a small speech line under the seat. Muted while the hand is live (the line is
+ * information-free there); a touch brighter once the archetype is revealed at showdown, when it turns
+ * into in-character personality. Kept to one line so it never grows the seat pod past its budget. */
+.seat-talk {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--text-lo);
+  text-align: center;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seat-talk[data-revealed='true'] {
+  color: var(--text-hi);
+}
+
+.dealer-button {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--text-hi);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+
+.table-centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  /* A static two-layer light-pool seats the board on lit "felt" under the cards' existing shadow: a
+   * tight inner hotspot over the broader pool, so the light reads as a source rather than a flat wash.
+   * White over the pure-black bg resolves to a faint grey lift (no new hue, mint stays reserved); the
+   * transparent outer stops mean no hard rect edge. Background only — no padding, no layout, no motion,
+   * so it adds zero net height (the table centre has no vertical budget) and layout.spec is unchanged. */
+  background:
+    radial-gradient(
+      ellipse 70% 55% at 50% 40%,
+      rgba(255, 255, 255, 0.045) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 130% 95% at 50% 42%,
+      rgba(255, 255, 255, 0.05) 0%,
+      rgba(255, 255, 255, 0.018) 34%,
+      transparent 68%
+    );
+  border-radius: var(--radius-lg);
+}
+
+.board-wrap {
+  min-height: 92px;
+}
+
+.hero-wrap {
+  display: flex;
+  justify-content: center;
+  /* The hero's own cards get the same felt light-pool the community board sits in, so the player's
+   * decision surface is lit to match rather than reading flatter than the board. White over black
+   * resolves to grey (no hue, mint stays reserved); background only, no layout, no motion — .hero-wrap
+   * sits outside .table-centre so this adds no row to the budget-locked centre. */
+  background: radial-gradient(
+    ellipse 90% 120% at 50% 55%,
+    rgba(255, 255, 255, 0.04) 0%,
+    transparent 66%
+  );
+  border-radius: var(--radius-lg);
+}
+
+.hero-cards {
+  display: flex;
+  gap: 8px;
+}
+
+/* ─── Controls (R3) ─── */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.pill {
+  background: var(--surface-hi);
+  color: var(--text-hi);
+  border: none;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pill:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.raise-slider {
+  accent-color: var(--mint);
+}
+
+.raise-amount {
+  color: var(--text-lo);
+  font-size: 13px;
+  min-width: 44px;
+}
+
+.winner-summary {
+  color: var(--mint);
+  font-size: 14px;
+  width: 100%;
+  text-align: center;
+  /* The result line fades up as the pot is awarded. Opacity only (this is a mint element by the
+   * controls, so no rise that could nudge the measured control rects); table.ts builds it fresh only
+   * when state.winners !== null, so it fires at showdown, not on every render. Reduced-motion guarded. */
+  animation: offsuit-surface-in var(--motion-panel) var(--ease-out);
+}
+
+/*
+ * The stats sheet is a fixed bottom sheet by default (phone-derived design), but on the desktop
+ * table it would cover the action pills — unclickable buttons, not just a failing test. Put it
+ * back in flow so controls always remain reachable.
+ */
+.table-screen .stats-sheet {
+  position: static;
+  max-height: none;
+  border-radius: 16px;
+}
+
+/* The window is 760px tall; the table must fit without scrolling or the controls vanish. */
+.table-screen {
+  gap: 12px;
+}
+
+.table-screen .card {
+  width: 52px;
+  height: 72px;
+}
+
+.table-screen .card.small {
+  width: 34px;
+  height: 48px;
+}
+
+.table-screen .board-wrap {
+  min-height: 72px;
+}
+
+/*
+ * Fit the table into the documented 900x640 minimum (SPEC.md). The pre-tightening stack measured
+ * 694px of content — a scrollbar at the app's own minimum size, with the win% readout cut off.
+ * Trimmed from the vertical slack (chrome padding, seat pods, hero row) rather than the controls,
+ * which must stay reachable. Height budget at 900x640, coach panel visible: ~600px.
+ */
+/*
+ * TWELVE TABS IN 900px. Measured at the documented minimum: the twelve labels needed 840px of text
+ * box plus 88px of gap plus 40px of bar padding — 968px in a 900px window, so the bar pushed the
+ * document 47px wider than the viewport and Settings sat off screen. It had been that way since the
+ * eleventh tab landed; no test measured horizontal geometry until tests/e2e/progress.spec.ts did.
+ *
+ * The tabs are tightened to fit on ONE row rather than allowed to wrap, because a second row is
+ * ~33px off every screen's height and the table screen is tuned to the 640px minimum with no such
+ * slack. 10px of side padding and a 6px gap measure 744 + 66 + 40 = 850px, which leaves room.
+ *
+ * `flex-wrap` stays as the fallback, deliberately: if a thirteenth tab ever exceeds the budget it
+ * wraps and shows up as a DOCUMENT-SCROLLS failure in the layout tests, instead of pushing the last
+ * tab off screen where nothing measures it — which is exactly how this went unnoticed.
+ */
+.tabs {
+  padding: 8px 12px;
+  flex-wrap: wrap;
+  column-gap: 4px;
+  row-gap: 4px;
+}
+
+.tab {
+  padding: 6px 8px;
+}
+
+.screen {
+  padding: 10px 20px;
+}
+
+.table-screen {
+  gap: 8px;
+}
+
+.table-screen .seats {
+  gap: 8px;
+}
+
+.table-screen .seat {
+  padding: 6px;
+  gap: 3px;
+}
+
+.table-screen .seat-avatar {
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+}
+
+/*
+ * On the table screen the seat pod is on the 640px height budget, and the table-talk line pushed
+ * "Next hand" below the fold at 900x640 in coached mode (coached-handover.spec 1). Take the bubble
+ * OUT OF FLOW here so it costs the pod zero height: it overlays the top of the pod (a real speech
+ * bubble) instead of growing the grid row. The feature is unchanged — the line still shows in play
+ * and turns to personality at showdown — it just no longer competes with the handover controls.
+ * `.seat` is already position:relative-eligible via its own rules; make it explicit for the anchor.
+ */
+.table-screen .seat {
+  position: relative;
+}
+
+.table-screen .seat-talk {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  right: 4px;
+  z-index: 2;
+  font-size: 10px;
+  line-height: 1.1;
+  pointer-events: none;
+}
+
+.table-screen .table-centre {
+  gap: 6px;
+}
+
+.table-screen .controls {
+  padding-top: 0;
+  gap: 6px;
+}
+
+.table-screen .pill {
+  padding: 8px 14px;
+}
+
+/*
+ * Coached mode adds a panel to an already-full 640px column. Measured 674px of content — a
+ * scrollbar at the app's own documented minimum — so the predict panel is trimmed here rather
+ * than the controls, which must stay reachable (same rule as the block above).
+ */
+.table-screen .predict {
+  padding: 3px 12px;
+  gap: 2px;
+}
+
+.table-screen .predict-choice {
+  padding: 4px 12px;
+}
+
+/* The prompt is one short line; trim its default line box so the reason row it now shares space with
+ * keeps the coached panel inside the 640px minimum. */
+.table-screen .predict-prompt {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+/* The differential support line is the longest text in the panel; keep it compact so it does not
+ * push "Next hand" below the fold in the coached-handover sure-wrong state at 900x640. */
+.table-screen .predict-support {
+  font-size: 11px;
+  line-height: 1.15;
+  margin: 0;
+}
+
+/* G4's reason box shares .lesson-input (20px vertical padding, 1.5 line-height), which alone pushed
+ * the coached table 33px past the 640px minimum. On the table it is a single tight line — the lesson
+ * screen keeps the roomy version. */
+.table-screen .predict-reason {
+  padding: 2px 10px;
+  font-size: 11px;
+  line-height: 1.2;
+  border-radius: 8px;
+  height: 20px;
+  min-height: 20px;
+}
+
+/* The collapsed sheet only needs to show the win%/tie headline. */
+.table-screen .stats-sheet {
+  padding: 10px 16px;
+  gap: 8px;
+}
+
+/*
+ * At the documented 900x640 minimum an open stats sheet pushed the page to 725px, leaving the last
+ * of seven made-hand rows 65px below the fold — the teaching readout the coaching layer points at
+ * could not be fully opened at the app's own minimum size. Cap the category list and let IT scroll
+ * instead of the page, so the win% headline and the controls above stay put.
+ */
+.table-screen .stats-sheet[data-open='true'] .stats-body {
+  max-height: 68px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ─── Visual-fidelity polish (additive; tokens in :root) ─────────────────────────
+ * Applied as a trailing layer so each rule adds elevation/motion/focus onto the base
+ * selectors above without rewriting them (same specificity, later wins for the added
+ * properties). Motion is transform/opacity only and is switched off under
+ * prefers-reduced-motion at the end of this block. Premium, not gamified. */
+
+/* Play surface: lift the panels off the black. */
+.coach,
+.predict {
+  box-shadow: var(--elev-1);
+}
+/* At the moment of a real mistake the coach panel lifts one elevation step further, bringing the most
+ * important teaching surface physically forward. Severity by ELEVATION, never hue — the sanctioned
+ * channel. Static value (no transition on box-shadow), and the shadow paints outside the box so no
+ * reflow. The data-severity attribute is set by the coach panel; 'free' keeps the base elevation. */
+.coach[data-severity='notable'],
+.coach[data-severity='serious'] {
+  box-shadow: var(--elev-2);
+}
+/*
+ * A resting seat gets a single soft shadow, NOT the heavy layered --elev-1 the panels use: eight pods
+ * each casting an 18px blur made the whole table read as loud. Emphasis is now differential — only the
+ * pod in the action lifts (below) — which is the point of a shadow at all. Box-shadow only, no reflow;
+ * the opacity state channel (live 1 > folded > out; values in styles-glass.css) is untouched.
+ */
+.seat {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
+}
+/*
+ * The pod whose turn it is comes forward: the deeper --elev-2 plus a 2% scale lift it off the resting
+ * pods around it, so "who acts now" is read from depth, not just the mint ring. Transform is visual
+ * only (no reflow, no rect change) and eases in via the transition above; the reduced-motion block at
+ * the foot drops the transition so the scale simply holds at 1.02 with no tween.
+ */
+.seat[data-to-act='true'] {
+  box-shadow: var(--ring-active), var(--elev-2);
+  transform: scale(1.02);
+}
+/*
+ * The pod that won the pot wears the same mint ring the to-act pod wore in-hand. Never on two pods at
+ * once — table.ts guards data-to-act off once winners land — so the ring reads as "the action
+ * resolved here", and mint matches the winner-summary text. The ring is a border + shadow only, NOT an
+ * opacity fade: seats already carry opacity as a state channel (live 1 > folded > out; values in styles-glass.css) that the
+ * busted/folded specs measure, so animating a pod's opacity would collide with that channel.
+ */
+.seat[data-winner='true'] {
+  border-color: var(--mint);
+  box-shadow: var(--ring-active), var(--elev-1);
+  /* The winning pod comes forward with the same 2% lift the to-act pod used in-hand, so "the action
+   * resolved here" is read from a physical lift, not the ring alone. Transform only (no reflow); the
+   * reduced-motion block drops the .seat transition so it holds static at 1.02 with no tween. Never on
+   * two pods at once (table.ts guards data-to-act off at showdown), so it cannot compound. */
+  transform: scale(1.02);
+}
+.stats-sheet {
+  box-shadow: var(--elev-2);
+}
+.card,
+.card-back {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* Controls: a hover lift and a single premium focus ring shared across interactive elements. */
+.pill,
+.btn {
+  transition:
+    background var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+/* Tactile press feedback on the core actions: a small compositor-only scale on :active, so fold/call/
+ * raise feel like buttons. Rest scale is identity, so layout.spec rects (measured at rest) are
+ * unchanged; the transition is already disabled under prefers-reduced-motion (block below lists .pill). */
+.pill:not(:disabled):active {
+  transform: scale(0.97);
+}
+.pill:not(:disabled):hover {
+  background: var(--surface-hover);
+  /* The hover lift the comment above promises: elevation-as-affordance, matching btn-raise's resting
+   * lift. box-shadow paints outside the layout box, so bounding rects (measured at rest, unhovered)
+   * never move; the box-shadow transition is already declared above and reduced-motion-guarded. */
+  box-shadow: var(--elev-1);
+}
+
+/*
+ * The Raise pill is the committing, aggressive action, so it reads as the primary CTA — carried by
+ * depth, not hue (no mint, no red). Only the enabled control is lifted; when raising is illegal the pill
+ * is disabled and falls flat, so the lift tracks actionability. Shadow only, so its rect never moves.
+ */
+.controls .pill[data-testid='btn-raise']:not(:disabled) {
+  box-shadow: var(--elev-1);
+}
+.pill:focus-visible,
+.btn:focus-visible,
+.tab:focus-visible,
+.stats-header:focus-visible,
+.predict-choice:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Subtle screen/panel entry. Opacity + a 6px rise, once, on mount. */
+@keyframes offsuit-surface-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes offsuit-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/*
+ * The GATE (state 4) budget bar drains left-to-right over its 8s window. transform:scaleX only, so it
+ * is compositor-only and never reflows; the JS timer in table.ts is the source of truth for the actual
+ * deadline, this is only its visual echo. Disabled under reduced-motion (foot of this file) — the
+ * timer still enforces the budget, the bar just holds full.
+ */
+@keyframes offsuit-gate-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+/*
+ * A newly-dealt community card slides down into the felt as it appears. table.ts tags ONLY the cards
+ * that are new this street with data-deal-in (the board diff), so this fires once per card as it is
+ * dealt — never on a re-render at the same street. Opacity + transform only (compositor-only, no
+ * reflow, hit-testing unaffected), and disabled under reduced-motion at the foot of this file, where
+ * the card simply appears. The pot/flop reveal is the moment worth a beat; nothing else moves.
+ */
+@keyframes offsuit-card-deal {
+  0% {
+    opacity: 0;
+    transform: translate(200px, -140px) rotate(20deg) scale(0.88);
+  }
+  55% {
+    opacity: 1;
+  }
+  80% {
+    transform: translate(-2px, 3px) rotate(-2deg) scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.board .card[data-deal-in='true'],
+.board .card-back[data-deal-in='true'] {
+  /* The signature "corner-deal": each new board card is pitched in from the top-right dealer corner
+   * with a rotation + settle overshoot — reads like a card thrown to the felt. --deal-i (set per new
+   * card in table.ts) staggers the flop 0/1/2; a lone turn/river card has no delay. Transform+opacity
+   * only (compositor), will-change held ONLY while dealing, dropped under reduced-motion below. */
+  animation: offsuit-card-deal var(--deal-dur) var(--spring) both;
+  animation-delay: calc(var(--deal-i, 0) * 70ms);
+  will-change: transform, opacity;
+}
+/*
+ * Every screen fades in on mount. main.ts swaps the single child of .screen on each tab switch, so a
+ * quiet opacity cross-fade aids orientation across the 13-tab bar without moving anything — opacity
+ * only, so no reflow and hit-testing is unaffected. .table-screen matches both this and its own rule
+ * below; same keyframe and duration, so the double match is harmless.
+ */
+.screen > * {
+  animation: offsuit-surface-in var(--motion-panel) var(--ease-out);
+}
+.table-screen {
+  animation: offsuit-surface-in var(--motion-panel) var(--ease-out);
+}
+/*
+ * The teaching panels fade in without a rise. The 6px translate now belongs to the verdict lines INSIDE
+ * them (.predict-result, .coach-reason-note in styles-panels.css), so the panel itself only fades —
+ * otherwise the panel and its own child would both slide on first appearance.
+ */
+.coach:not([hidden]),
+.predict {
+  animation: offsuit-surface-in var(--motion-panel) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen > *,
+  .table-screen,
+  .winner-summary,
+  .coach:not([hidden]),
+  .coach-gate,
+  .coach-gate-bar-fill,
+  .predict {
+    animation: none;
+  }
+  .board .card[data-deal-in='true'],
+  .board .card-back[data-deal-in='true'] {
+    animation: none;
+    will-change: auto;
+  }
+  .pill,
+  .btn,
+  .seat,
+  .card-back,
+  .tab {
+    transition: none;
+  }
+}

@@ -1,0 +1,421 @@
+/*
+ * Lesson mode (the 'learn' tab), in the drill mock's language (demo/glass/drill.html): a 22/600 title,
+ * a 17/600 question, the shared stat component for the position's facts, flat hairline sections for
+ * what is read, and an inset group only for the lesson list (every row opens). One bone primary:
+ * Commit. MINT is not used anywhere here, and severity is not a concept on this screen.
+ *
+ * The whole column scrolls itself rather than the document: a lesson's prose length is authored
+ * content and a 640px viewport cannot bound it, so the tab bar has to stay put.
+ */
+
+.lesson-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 640px;
+  margin: 0 auto;
+  /* The window minus the chrome this column sits inside (tab bar + .screen padding), matching
+     .profile-screen's budget so the tab bar never leaves the viewport. */
+  max-height: calc(100vh - 66px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 24px;
+}
+
+/* ─── List ─── */
+.lesson-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.lesson-list-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.phase-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Title case as authored ("Phase 0 · Rules"): no uppercase eyebrow. */
+.phase-label {
+  padding-left: 2px;
+}
+
+/* A row of the inset group: the body column, then the chevron. */
+.lesson-row {
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+}
+
+.lesson-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+/* Keyboard position only. Not a state, not progress: the quiet secondary-list fill (fill-1, no
+ * shadow), so it cannot read as a lock or as the selected thumb. */
+.lesson-row[data-cursor='true'] {
+  background: var(--fill-1);
+}
+
+.lesson-row-title {
+  font-size: var(--t-head);
+  font-weight: 500;
+  color: var(--ink-1);
+}
+
+.lesson-row-mechanism {
+  font-size: var(--t-body);
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+.lesson-row-meta {
+  margin-top: 2px;
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Advice reads quieter than the mechanism it advises on — position and weight, never colour. */
+.lesson-advice {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  line-height: 1.45;
+}
+
+/* ─── Lesson view ─── */
+.lesson-view {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.lesson-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* One toolbar row: back on the left (a tertiary button), the stepper on the right. */
+.lesson-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lesson-bar .lesson-back {
+  margin-left: -10px;
+}
+
+.lesson-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lesson-title {
+  margin: 0;
+}
+
+.lesson-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lesson-position {
+  min-width: 44px;
+  text-align: center;
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-mechanism {
+  font-size: var(--t-head);
+  line-height: 1.5;
+  color: var(--ink-1);
+}
+
+/* ─── Example position: a flat hairline section, not a card ─── */
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+
+.example-tabs {
+  align-self: flex-start;
+}
+
+html .example-tabs > button {
+  min-width: 34px;
+  font-variant-numeric: tabular-nums;
+}
+
+.spot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.spot-cards {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.spot-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.spot-hole,
+.spot-board {
+  display: flex;
+  gap: 6px;
+}
+
+.spot .card {
+  width: 46px;
+  height: 64px;
+  border-radius: var(--r-card);
+  padding: 6px 8px;
+}
+
+.spot .card-rank {
+  font-size: var(--t-t2);
+}
+
+.spot .card-pip {
+  font-size: var(--t-body);
+}
+
+.spot-noboard {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  align-self: center;
+  height: 64px;
+  display: flex;
+  align-items: center;
+}
+
+/* The shared stat component: a 15/500 value over the 12/500 label. */
+.spot-meta {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.spot-fact {
+  gap: 4px;
+  min-width: 0;
+}
+
+.spot-fact-value {
+  font-size: var(--t-head);
+  font-weight: 500;
+  color: var(--ink-1);
+}
+
+.example-prompt {
+  margin: 0;
+  color: var(--ink-1);
+}
+
+/* ─── Commit and reveal ─── */
+.commit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+/* The field shared with the table's gate/predict boxes keeps its old generic look (those surfaces are
+ * not this screen's); the lesson and the tutor rail get the kit's field. */
+.lesson-input {
+  width: 100%;
+  resize: vertical;
+  background: var(--surface-hi);
+  color: var(--text-hi);
+  border: none;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lesson-input::placeholder {
+  color: var(--text-lo);
+}
+
+.lesson-screen .lesson-input{
+  background: var(--fill-0);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-ctl);
+  padding: 8px 10px;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-1);
+}
+
+.lesson-screen .lesson-input::placeholder{
+  color: var(--ink-3);
+}
+
+.reveal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--hair);
+  padding-top: 16px;
+  animation: offsuit-surface-in var(--dur-3) var(--ease);
+}
+
+.reveal .stat-label:not(:first-child) {
+  padding-top: 12px;
+}
+
+.reveal-answer {
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.reveal-reasoning {
+  font-size: var(--t-head);
+  line-height: 1.55;
+  color: var(--ink-1);
+}
+
+/* ─── Lexicon (L1/L3): a flat hairline section ─── */
+.lexicon {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  border-top: 1px solid var(--hair);
+  padding-top: 16px;
+}
+
+.lexicon-current {
+  font-size: var(--t-head);
+  line-height: 1.5;
+  color: var(--ink-1);
+}
+
+.lexicon-current[data-present='false'] {
+  font-size: var(--t-body);
+  color: var(--ink-3);
+}
+
+.sentence-verdict {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  line-height: 1.5;
+}
+
+.lexicon-history {
+  list-style: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.lexicon-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.lexicon-entry-text {
+  flex: 1;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* Weight and wording carry the verdict; the tag stays the same muted colour either way. */
+.lexicon-entry[data-accepted='true'] .lexicon-entry-text {
+  color: var(--ink-1);
+}
+
+/* Sentence case from the lowercase tag text ("adopted" → "Adopted"); no uppercase eyebrow. */
+.lexicon-entry-tag {
+  display: inline-block;
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.lexicon-entry-tag::first-letter {
+  text-transform: uppercase;
+}
+
+.lexicon-empty {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  padding: 6px 0;
+}
+
+/* ─── Tutor rail ───
+ * Mounted in the lesson column (and under the Spots puzzle) rather than floating beside it: at the
+ * documented 900px minimum there is no room for a second column, and the rail is a conversation about
+ * the position directly above it, so reading order and visual order agree. It sits in the coat as a
+ * flat hairline section — it does not float, so it gets no card of its own.
+ *
+ * No colour carries state. A held-back question, a failure and an answer differ by their wording
+ * and by the source line under them; the only distinction is ink-2 vs ink-1 for "supporting" vs "the
+ * answer", the same convention the lexicon uses. Nothing here is ever disabled while a call is in
+ * flight — the composer keeps taking questions.
+ */
+.lesson-rail:empty {
+  display: none;
+}
+
+/* Provenance is never hidden and never abbreviated: the rail must not look live when it is not. */
+
+/*
+ * The transcript is BOUNDED and scrolls itself. Unbounded it grew with every question and pushed
+ * the composer off the bottom of the window — at 900x640 the input the learner had just typed into
+ * ended up below the fold after a single answer, and the source line under the last reply was
+ * clipped mid-sentence. Capping it keeps the box that takes the next question permanently reachable,
+ * which matters more than seeing the whole history at once; the history is still all there, one
+ * scroll away.
+ */
+
+/* The learner's own words, indented behind a hairline and quieter — it is the question, not the
+ * teaching. */
+
+/* Pending says so in words; the italic is a second cue, never the only one. */
+
+/* At the documented 900x640 minimum six meta cells do not fit on one row. */
+@media (max-width: 980px) {
+  .spot-meta {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}

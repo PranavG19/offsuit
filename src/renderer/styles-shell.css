@@ -1,0 +1,86 @@
+/* The app shell: Home's second column, the section sub-navs, and the title bar's Settings button. */
+.home-side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.home-side > .session-planner {
+  flex: 1 1 auto;
+}
+/* A paragraph that sits flush in a flex column (the column's gap does the spacing). */
+.flush {
+  margin: 0;
+}
+
+.home-recent {
+  overflow: hidden;
+}
+/* ─── Sub-navs (Study, You): a title and the kit's segmented control over the section's screen ─── */
+:root {
+  --subnav-h: 44px;
+}
+.subnav-host {
+  height: var(--screen-h);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.subnav-bar {
+  flex: none;
+  height: var(--subnav-h);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 24px;
+}
+.subnav-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.subnav-body {
+  /* The screen below sees the height that is left under the bar. */
+  --screen-h: calc(var(--screen-h-full) - var(--subnav-h));
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+@media (max-width: 1000px) {
+  .subnav-head .g-caption {
+    display: none;
+  }
+}
+
+/* ─── The title bar's Settings button (Settings is not a section of the 7-tab bar) ─── */
+.nav-settings {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--h-sm);
+  height: var(--h-sm);
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+.nav-settings:hover,
+.nav-settings[data-active='true'] {
+  color: var(--ink-1);
+  background: var(--fill-1);
+}
+.nav-settings:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.nav-settings .g-gear {
+  width: 16px;
+  height: 16px;
+}

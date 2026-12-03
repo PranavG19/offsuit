@@ -1,0 +1,304 @@
+/* ─── Stats sheet (R5) ─── */
+.stats-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px 24px;
+}
+
+.stats-header {
+  display: flex;
+  align-items: baseline;
+  gap: 32px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+}
+
+.stats-win-value {
+  font-size: 48px;
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--mint);
+}
+
+.stats-tie .stat-value {
+  line-height: 1.1;
+}
+
+/* Collapsed: the win% headline stays, the category breakdown folds away. */
+.stats-sheet[data-open='false'] .stats-body {
+  display: none;
+}
+
+.stats-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* When the sheet opens, the breakdown fades and rises in. Height cannot animate (the MOTION RULE bans
+ * animating layout), but the display:none->flex flip on open lets a declared animation begin; closing
+ * stays instant. updateStatsSheet only replaceChildren()'s the body's contents, not the body element,
+ * so a content refresh does not restart this. offsuit-panel-in is global (styles.css). */
+.stats-sheet[data-open='true'] .stats-body {
+  animation: offsuit-panel-in var(--motion-panel) var(--ease-out);
+}
+
+.stats-cat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stats-cat-pct {
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--text-hi);
+}
+
+/* ─── Coach panel (R6) ─── */
+/* Silence rule: severity 'free' leaves the panel hidden with an empty message element. */
+.coach {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--text-lo);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.coach[hidden] {
+  display: none;
+}
+
+.coach[data-severity='notable'] {
+  border-left-color: var(--chip-blind);
+}
+
+.coach[data-severity='serious'] {
+  border-left-color: var(--red);
+}
+
+.coach-message {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-hi);
+  /* The EV grade arrives with the same entrance beat .predict-result and .coach-reason-note already
+   * use — reusing the existing offsuit-panel-in keyframe (opacity + translateY, compositor-only).
+   * Guarded in the reduced-motion block below. Note: in coached mode a notable/serious verdict passes
+   * through the GATE first (which unhides .coach), so this lands cleanly for immediate reveals; that is
+   * acceptable — a re-fire on the gated path is not worth re-mounting the panel. */
+  animation: offsuit-panel-in var(--motion-panel) var(--ease-out);
+}
+
+.coach[data-severity='serious'] .coach-message {
+  color: var(--red);
+}
+
+.coach-principle {
+  font-size: 12px;
+  color: var(--text-lo);
+}
+
+/* ─── GATE (state 4): pre-reveal self-explanation ─── */
+/* Borrows the coach box (no extra vertical budget). Hue-neutral: the verdict tier is withheld here, so
+ * nothing borrows the severity colours; emphasis is by weight/size, never hue. */
+.coach-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: offsuit-panel-in var(--motion-panel) var(--ease-out);
+}
+
+.coach-gate[hidden] {
+  display: none;
+}
+
+/* The draining budget bar: a 2px hairline that scales from full to empty over the 8s window. Neutral
+ * ink, transform-origin left so it drains toward the start; the drain animation is set inline (its
+ * duration is the budget) and disabled under reduced-motion. */
+.coach-gate-bar {
+  height: 2px;
+  background: var(--surface-hi);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.coach-gate-bar-fill {
+  height: 100%;
+  background: var(--text-lo);
+  transform-origin: left center;
+  /* Declared here (not inline) so the reduced-motion guard can disable it. Duration is the shared
+   * --gate-budget so the bar drains over the same window the timer enforces. Only animates while the
+   * gate is open — the box is display:none otherwise, so a fresh open restarts the drain. */
+  animation: offsuit-gate-drain var(--gate-budget) linear forwards;
+}
+
+.coach-gate-prompt {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-hi);
+}
+
+.coach-gate-count {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-lo);
+}
+
+.coach-gate-input {
+  resize: none;
+  width: 100%;
+}
+
+/* The miss note is louder by WEIGHT and full ink, never by a new hue — the locked severity-by-weight
+ * rule (the tier stays withheld until reveal, so no severity colour is available anyway). */
+.coach-gate-note {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-hi);
+  /* The retry note is unhidden into the already-open gate (showGateRetry), so it snapped in mid-countdown;
+   * the same entrance beat lands it rather than popping. Fires only on the retry path. Compositor-only,
+   * identity at rest; reduced-motion guard at foot. */
+  animation: offsuit-panel-in var(--motion-panel) var(--ease-out);
+}
+
+.coach-gate-note[hidden] {
+  display: none;
+}
+
+.coach-gate-submit {
+  align-self: flex-start;
+}
+
+/* ─── Predict panel (prediction-before-reveal) ─── */
+/* Only in the DOM while coached mode is on, so uncoached play keeps its exact height budget. */
+.predict {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 10px 16px;
+  border-left: 3px solid var(--mint);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.predict-prompt {
+  font-size: 12px;
+  color: var(--text-lo);
+}
+
+.predict-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.predict-choice {
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+.predict-choice[data-selected='true'] {
+  background: var(--mint);
+  color: var(--ink);
+}
+
+.predict-result {
+  font-size: 13px;
+  color: var(--text-hi);
+  /* The verdict lands with the same 6px rise + fade its parent .predict panel uses. The element
+   * persists and predictPanel.ts clears [hidden] to reveal it, so the keyframe fires once per reveal.
+   * offsuit-panel-in is defined in styles.css (keyframes are global). Reduced-motion guard at foot. */
+  animation: offsuit-panel-in var(--motion-panel) var(--ease-out);
+}
+
+.predict-result[hidden] {
+  display: none;
+}
+
+.predict-support {
+  font-size: 12px;
+  color: var(--text-lo);
+  /* Arrive WITH the verdict, not a frame behind it: showPredictResult unhides .predict-result (which
+   * already carries this beat) and .predict-support in the same call, so the support line gets the same
+   * entrance. Compositor-only opacity+translateY, identity at rest; reduced-motion guard at foot. */
+  animation: offsuit-panel-in var(--motion-panel) var(--ease-out);
+}
+
+/* G4's optional "why" box. One compact row so it does not add a second line of height to a panel
+ * already tuned to 900x640; resize is off for the same reason. */
+.predict-reason {
+  width: 100%;
+  resize: none;
+  font-size: 12px;
+}
+
+/* G4's separate reason verdict. Amber-ish accent so it reads as its own signal, distinct from the
+ * severity-coloured EV grade above it. */
+.coach-reason-note {
+  font-size: 12px;
+  color: var(--chip-blind);
+  margin-top: 4px;
+  /* The G4 "right action, wrong reason" note rises + fades in when coachPanel.ts clears [hidden], so
+   * the separate reason verdict reads as its own arrival rather than snapping in. Reduced-motion guard
+   * at the foot of this file. */
+  animation: offsuit-panel-in var(--motion-panel) var(--ease-out);
+}
+
+.coach-reason-note[hidden] {
+  display: none;
+}
+
+/* `display: flex` on .predict-row would otherwise beat the hidden attribute's UA display:none. */
+.predict-prompt[hidden],
+.predict-row[hidden],
+.predict-reason[hidden],
+.predict-support[hidden] {
+  display: none;
+}
+
+.predict-result[data-outcome='match'] {
+  color: var(--mint);
+}
+
+.predict-result[data-outcome='sure-wrong'] {
+  color: var(--red);
+  font-weight: 500;
+}
+
+.predict-result[data-outcome='guess-wrong'],
+.predict-result[data-outcome='deviated'] {
+  color: var(--text-lo);
+}
+
+/* Confidence pills read as a distinct group inside the single row. */
+.predict-confidence {
+  margin-left: 4px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+/* The reveal animations respect a reduced-motion preference (parity with styles.css). */
+@media (prefers-reduced-motion: reduce) {
+  .predict-result,
+  .predict-support,
+  .coach-reason-note,
+  .coach-message,
+  .coach-gate,
+  .coach-gate-note,
+  .coach-gate-bar-fill,
+  .stats-sheet[data-open='true'] .stats-body {
+    animation: none;
+  }
+}

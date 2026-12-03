@@ -1,0 +1,451 @@
+/* ─────────────────────────────────────────────────────────────────────────────────────────────────
+ * POLISH: the finish over the glass kit. Loaded last, so it wins on equal specificity.
+ *
+ *  - Type: Instrument Serif (bundled, OFL) for the wordmark, screen titles and the big figures. Every
+ *    control and every line of body copy stays in the system face.
+ *  - The table: a felt with a rail, an inlay line and a lamp pool. Seats are plates on the rail, bets
+ *    are chips. The felt takes its colour from the theme.
+ *  - Motion: a screen rises in on a section change. Reduced motion turns it off.
+ *
+ * Pinned values from styles-glass.css are untouched: --text-hi, --positive, the to-act ring and scale,
+ * the seat opacity order.
+ * ───────────────────────────────────────────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('./fonts/instrument-serif-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: block;
+  src: url('./fonts/instrument-serif-latin-400-italic.woff2') format('woff2');
+}
+
+:root {
+  --serif: 'Instrument Serif', ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
+
+  /* Card back, bet pill and chips. */
+  --back-a: #1B2330;
+  --back-frame: rgba(255, 255, 255, 0.16);
+  --back-pattern:
+    repeating-linear-gradient(60deg, rgba(255, 255, 255, 0.07) 0 0.5px, transparent 0.5px 3.5px),
+    repeating-linear-gradient(-60deg, rgba(255, 255, 255, 0.07) 0 0.5px, transparent 0.5px 3.5px),
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.1), transparent 60%);
+  --chip-a: #EDE9DF;
+  --chip-b: #C8463B;
+  --bet-fill: rgba(8, 12, 14, 0.5);
+  --bet-edge: rgba(255, 255, 255, 0.12);
+
+  /* The felt: lit centre, body, edge. The rail is graphite in every theme. */
+  --felt-1: #1F6B57;
+  --felt-2: #124537;
+  --felt-3: #0A2A22;
+  --felt-line: rgba(255, 255, 255, 0.1);
+  --rail-1: #262A33;
+  --rail-2: #121419;
+  --plate: rgba(17, 19, 24, 0.86);
+  --plate-edge: rgba(255, 255, 255, 0.13);
+}
+html[data-theme='obsidian'] {
+  --felt-1: #2C313B;
+  --felt-2: #1A1D24;
+  --felt-3: #0D0F13;
+  --chip-b: #6F767E;
+}
+html[data-theme='dusk'] {
+  --felt-1: #4A3F86;
+  --felt-2: #2B2558;
+  --felt-3: #171433;
+  --chip-b: #8E7BE0;
+}
+html[data-theme='library'] {
+  --felt-1: #7A2B2E;
+  --felt-2: #4E1A1E;
+  --felt-3: #2C0E12;
+  --chip-b: #C9A24B;
+}
+
+/* ─── Type ─── */
+.brand {
+  gap: 8px;
+}
+.brand-word {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 22px;
+  letter-spacing: 0;
+  line-height: 1;
+  translate: 0 -1px;
+}
+.brand svg {
+  width: 13px;
+  height: 13px;
+  opacity: 0.9;
+}
+.t-t2,
+.settings-title,
+.lesson-list-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 30px;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+}
+.subnav-head {
+  align-items: baseline;
+  gap: 12px;
+}
+.tab {
+  letter-spacing: 0.005em;
+}
+
+/* ─── Section change: the screen rises in ─── */
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.screen.enter > * {
+  animation: screen-in 260ms var(--ease) both;
+}
+
+/* ─── Cards: a paper face with a lit top edge ─── */
+.card {
+  background: linear-gradient(180deg, #FCFBF8 0%, #F1EEE6 100%);
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 1px rgba(0, 0, 0, 0.4),
+    0 6px 14px -4px rgba(0, 0, 0, 0.55);
+}
+.card.small,
+.card-back.small {
+  border-radius: 5px;
+}
+.card-back {
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.22),
+    inset 0 0 0 3px var(--back-a),
+    inset 0 0 0 3.5px var(--back-frame),
+    0 1px 1px rgba(0, 0, 0, 0.4),
+    0 5px 12px -4px rgba(0, 0, 0, 0.5);
+}
+
+/* ─── The table ─── */
+/* The felt: a stadium inside the stage. The rail and its lit lip are shadows, so they take no layout. */
+.table-stage::before {
+  inset: 22px 6% 46px;
+  border-radius: 999px;
+  background:
+    radial-gradient(58% 62% at 50% 40%, rgba(255, 236, 200, 0.1), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.016) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px),
+    radial-gradient(75% 85% at 50% 42%, var(--felt-1) 0%, var(--felt-2) 52%, var(--felt-3) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 10px 28px rgba(0, 0, 0, 0.45),
+    inset 0 -6px 18px rgba(0, 0, 0, 0.35),
+    0 0 0 13px var(--rail-2),
+    0 -1px 0 13px var(--rail-1),
+    0 0 0 14px rgba(255, 255, 255, 0.07),
+    0 34px 60px -18px rgba(0, 0, 0, 0.75);
+}
+/* The inlay line, a card's width inside the rail. */
+.table-stage::after {
+  content: '';
+  position: absolute;
+  inset: 40px calc(6% + 18px) 64px;
+  border-radius: 999px;
+  border: 1px solid var(--felt-line);
+  pointer-events: none;
+}
+/* Everything on the table sits above the felt and its inlay. */
+.table-screen .seats,
+.table-screen .table-centre,
+.table-screen .hero-wrap,
+.table-corner {
+  z-index: 1;
+}
+.table-corner-r {
+  z-index: 6;
+}
+
+/* Seats: plates on the rail. */
+.table-screen .seat {
+  background: var(--plate);
+  border-color: var(--plate-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 24px -10px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+.table-screen .seat[data-folded='true'] {
+  background: rgba(17, 19, 24, 0.6);
+}
+.table-screen .seat[data-out='true'] {
+  background: rgba(17, 19, 24, 0.5);
+}
+.table-screen .seat[data-slot='left'] {
+  left: 1.5%;
+}
+.table-screen .seat[data-slot='right'] {
+  right: 1.5%;
+}
+.table-screen .seat[data-slot='top'] {
+  top: 34px;
+}
+.table-screen .seat-stack {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.table-screen .hero-wrap .seat {
+  background: var(--plate);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 16px 34px -12px rgba(0, 0, 0, 0.8);
+  padding: 10px 20px 10px 10px;
+}
+.table-screen .hero-wrap .seat[data-to-act='true'] {
+  background:
+    radial-gradient(120% 140% at 30% 0%, rgba(255, 255, 255, 0.1), transparent 70%),
+    var(--plate);
+}
+.table-screen .hero-cards .card {
+  width: 58px;
+  height: 82px;
+}
+
+/* The pot: the score, in the display face, with a chip beside its label. */
+.pot-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+.pot-value {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 60px;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+.table-screen .table-centre {
+  gap: 12px;
+}
+.table-screen .board-wrap .card-well {
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 1px 5px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+/* A chip, drawn: eight edge inserts and a face. Used before the pot label and every bet. */
+.pot-label::before,
+.table-screen .seat-committed::before {
+  content: '';
+  flex: none;
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--chip-b) 0 38%, var(--chip-a) 40% 50%, transparent 52%),
+    repeating-conic-gradient(var(--chip-a) 0 22.5deg, var(--chip-b) 22.5deg 45deg);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.table-screen .seat-committed {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px 4px 6px;
+  font-size: 13px;
+  backdrop-filter: blur(6px);
+}
+
+/* The corners sit on the coat above the rail. */
+.table-corner-l .g-caption {
+  letter-spacing: 0.02em;
+}
+
+/* The dock and the verdict: a touch more depth. */
+.table-screen .controls {
+  box-shadow: var(--float-highlight), 0 18px 40px -16px rgba(0, 0, 0, 0.8), 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+}
+
+/* ─── Home ─── */
+.home-screen .bankroll {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 64px;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+}
+.home-game {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  border-radius: var(--r-group);
+  background: var(--fill-0);
+  box-shadow: inset 0 0 0 1px var(--hair), var(--top-light);
+}
+.home-game-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.home-game-stat {
+  padding: 12px 12px 10px;
+  border-radius: var(--r-ctl);
+  background: var(--fill-0);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.home-game-value {
+  font-family: var(--serif);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--ink-1);
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+.home-leaks-heading {
+  margin-top: 4px;
+}
+.home-leaks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.home-leak {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  column-gap: 12px;
+  row-gap: 6px;
+  align-items: baseline;
+  font-size: var(--t-body);
+}
+.home-leak-name {
+  color: var(--ink-1);
+  font-weight: 500;
+}
+.home-leak-name::first-letter {
+  text-transform: uppercase;
+}
+.home-leak-cost {
+  color: var(--coral);
+  font-weight: 600;
+  min-width: 56px;
+  text-align: right;
+}
+.home-leak-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--coral) 0 calc(var(--f) * 100%), var(--fill-1) calc(var(--f) * 100%));
+}
+.home-leaks-open {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.home-leaks-none {
+  margin: 0;
+}
+
+/* ─── Empty states: a mark, then the words ─── */
+.empty-state {
+  position: relative;
+  padding: 22px 22px 22px 64px;
+  border-radius: var(--r-group);
+  border: 1px dashed var(--hair-strong);
+  background: var(--fill-0);
+}
+.empty-state::before {
+  content: '♠';
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 15px;
+  color: var(--ink-2);
+  background: var(--fill-1);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.empty-state-title {
+  font-weight: 600;
+  color: var(--ink-1);
+}
+.home-game-empty {
+  border: none;
+  box-shadow: none;
+  background: none;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.home-game-empty::before {
+  left: 0;
+}
+.home-game-empty {
+  padding-left: 46px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen.enter > * {
+    animation: none;
+  }
+}
+
+/* ─── Range grids: "in range" is felt green, so a chart reads as a shape at a glance ─── */
+:root {
+  --cell-out: #191C22;
+  --cell-mid: #1F3F38;
+  --cell-in: #1F6B57;
+  --cell-in-strong: #2E9478;
+}
+html .chart-cell,
+html .range-editor-cell,
+html .equity-range-cell {
+  border-radius: 5px;
+  transition: background-color var(--dur-1) var(--ease);
+}
+
+/* A generated reason starts with a concept name; it still reads as a sentence. */
+.recommendation-reason::first-letter { text-transform: uppercase; }
+
+/* ─── Compact stage tiers ───
+ * This sheet loads after styles-glass.css, so the table sizes above would also win over its compact
+ * tiers. Restate the tiers here so a short stage still shrinks the pot, the hero cards and the plate. */
+@container stage (max-height: 400px) {
+  .table-screen .seat[data-slot='top'] { top: 30px; }
+  .table-screen .table-centre { gap: 6px; }
+  .pot-value { font-size: 34px; }
+  .table-screen .hero-cards .card { width: 46px; height: 64px; }
+  .table-screen .hero-wrap .seat { padding: 7px 14px 7px 7px; }
+}
+@container stage (max-height: 320px) {
+  .table-screen .seat[data-slot='top'] { top: 26px; }
+  .pot-value { font-size: 26px; }
+  .table-screen .hero-cards .card { width: 40px; height: 56px; }
+}
+
+/* The serif title face sits taller in its line box than the system face did. */
+.anomaly-prompt { line-height: 1.25; }

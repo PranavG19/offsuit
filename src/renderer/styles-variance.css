@@ -1,0 +1,78 @@
+/* VARIANCE EXPLAINER — a reading surface, not a play surface, so it is typeset as the drill mock's
+ * informational content: a 22/600 title, body prose, and the three samples as a flat hairline table
+ * (no cards: nothing here floats or opens). No mint (nothing here is the teaching signal), no severity
+ * colour, plain ink. The one action, Back to progress, is a secondary button: it leaves, it commits
+ * nothing. */
+
+.variance-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.variance-title {
+  margin: 0;
+}
+
+.variance-lede,
+.variance-close {
+  margin: 0;
+  font-size: var(--t-head);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.variance-close {
+  font-size: var(--t-body);
+  color: var(--ink-3);
+}
+
+.variance-table {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+.variance-row {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  grid-template-areas:
+    'scale frame'
+    'scale odds';
+  column-gap: 16px;
+  row-gap: 2px;
+  align-items: baseline;
+  padding: 12px 2px;
+}
+
+.variance-scale {
+  grid-area: scale;
+  font-size: var(--t-head);
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
+/* "one session" — a label, sentence-cased from the authored lowercase. */
+.variance-frame {
+  grid-area: frame;
+  display: inline-block;
+  justify-self: start;
+}
+
+.variance-frame::first-letter {
+  text-transform: uppercase;
+}
+
+.variance-odds {
+  grid-area: odds;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-1);
+}
+
+.variance-back {
+  align-self: flex-start;
+}

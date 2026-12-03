@@ -1,0 +1,653 @@
+/*
+ * The Repair tab (Train → Leaks, contrast-set remediation), in the drill mock's language: a 22/600
+ * title, the queue as one inset group of openable rows (the only container, because every row opens),
+ * the axis picker as a quiet secondary list (fill-1, no shadow), the contrast set and the worked example
+ * as flat hairline sections, numbered steps with tertiary tabular numerals, and one bone primary
+ * (Adopt this sentence). MINT is not used, and severity is not a thing this screen colours. An axis
+ * that does not exist in this build is a plain hairline row with its reason — a statement about the
+ * world rather than a lock on a control.
+ *
+ * The column scrolls itself rather than the document, matching .lesson-screen's budget, so the tab
+ * bar stays in the viewport at the documented 900x640 minimum.
+ */
+
+.repair-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 720px;
+  margin: 0 auto;
+  max-height: calc(100vh - 66px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 24px;
+}
+
+.repair-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ─── The queue: one inset group ─── */
+.repair-row {
+  gap: 14px;
+}
+
+.repair-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.repair-row[data-selected='true'] {
+  background: var(--fill-1);
+}
+
+.repair-row-title {
+  font-size: var(--t-head);
+  font-weight: 500;
+  color: var(--ink-1);
+}
+
+.repair-row-family {
+  font-size: var(--t-foot);
+  color: var(--ink-2);
+}
+
+.repair-row-trigger {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A fired repair is marked by weight and ink on its cost line, never by colour: a fact, not an alarm. */
+.repair-row[data-fired='true'] .repair-row-trigger {
+  color: var(--ink-1);
+  font-weight: 500;
+}
+
+/* ─── One concept ─── */
+.repair-concept {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.repair-back {
+  align-self: flex-start;
+  margin-left: -10px;
+}
+
+.repair-concept-title {
+  margin: 0;
+}
+
+.repair-queued {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+}
+
+/* The learner's own sentence, quoted back behind a hairline. */
+.lexicon-quote {
+  font-size: var(--t-head);
+  line-height: 1.5;
+  color: var(--ink-1);
+  padding-left: 12px;
+  border-left: 2px solid var(--hair-strong);
+}
+
+/* ─── Axis offers: a secondary picker, then the absent axes as hairline rows ─── */
+.axis-offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.axis-offer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  max-width: 100%;
+}
+
+button.axis-offer {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+
+button.axis-offer:hover {
+  background: var(--fill-0);
+  color: var(--ink-1);
+}
+
+button.axis-offer:active {
+  background: var(--fill-1);
+}
+
+button.axis-offer:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 2px;
+}
+
+/* Selected: the quieter secondary-list fill (fill-1, no shadow), not the toolbar thumb. */
+button.axis-offer[data-selected='true'] {
+  background: var(--fill-1);
+  color: var(--ink-1);
+}
+
+.axis-offer-name {
+  font-size: var(--t-body);
+  font-weight: 500;
+}
+
+.axis-offer-meta {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Absent, not withheld: no control shape, so it never reads as a control someone disabled. */
+.axis-offer-absent {
+  flex: 1 1 100%;
+  padding: 8px 0;
+  border-top: 1px solid var(--hair);
+  color: var(--ink-2);
+}
+
+.axis-offer-reason {
+  font-size: var(--t-foot);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+/* ─── The set: flat hairline sections, one per position ─── */
+.contrast-set {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contrast-claim {
+  margin: 0 0 6px;
+  line-height: 1.45;
+  color: var(--ink-1);
+}
+
+.contrast-spots {
+  display: flex;
+  flex-direction: column;
+}
+
+.contrast-spot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hair);
+}
+
+.contrast-cards {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.contrast-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contrast-hole,
+.contrast-board {
+  display: flex;
+  gap: 4px;
+  min-height: 42px;
+  align-items: center;
+}
+
+.contrast-noboard {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+}
+
+/* The toggled dimension is the loudest line in the pod, because it is the entire lesson: the 15/600
+ * sentence. */
+.contrast-toggled {
+  font-size: var(--t-head);
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
+.contrast-held {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.contrast-held-cell {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.contrast-facts {
+  font-size: var(--t-foot);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── The worked example (S2's floor): the mock's numbered method ─── */
+.worked-example {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hair);
+}
+
+.worked-steps {
+  counter-reset: worked;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.worked-step {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-1);
+}
+
+/* Tertiary tabular numerals inside the content edge. */
+.worked-step::before {
+  counter-increment: worked;
+  content: counter(worked);
+  padding-top: 1px;
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.worked-reason,
+.worked-floor {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  line-height: 1.5;
+}
+
+/* ─── Lexicon: name the concept (L1/L2/L3), a flat hairline section ──────────
+ * Sits under the resolved contrast set: the learner writes the one mechanism sentence that names what
+ * flipped the answer. Severity is by WEIGHT and WORDING, never colour (V2 parity with the drills): an
+ * accepted sentence gets a quiet confirmation, a rejected one states its correction in full ink. */
+.lexicon-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hair);
+}
+
+.lexicon-prompt {
+  font-size: var(--t-body);
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+/* The kit's field: 3% fill, a strong hairline, r8, the 1.5px focus ring. */
+.lexicon-input {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-1);
+  background: var(--fill-0);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-ctl);
+  padding: 8px 10px;
+}
+
+.lexicon-input::placeholder {
+  color: var(--ink-3);
+}
+
+.lexicon-input:focus {
+  outline: 1.5px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.lexicon-feedback {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 18px;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* The correction is the loud one: full ink, 600. Acceptance stays quiet — silence is not praise. */
+.lexicon-feedback[data-verdict='rejected'] .lexicon-verdict {
+  color: var(--ink-1);
+  font-weight: 600;
+}
+
+.lexicon-feedback[data-verdict='accepted'] .lexicon-verdict {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+/* Neutral tags (r4), sentence-cased from the authored lowercase; no uppercase eyebrow. */
+.lexicon-frame,
+.lexicon-pushback {
+  display: inline-block;
+  font-size: var(--t-cap);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.lexicon-frame {
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+  background: var(--fill-1);
+}
+
+.lexicon-frame::first-letter {
+  text-transform: uppercase;
+}
+
+.lexicon-adopted {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+}
+
+.lexicon-adopted-row {
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-2);
+  padding: 6px 0;
+  border-top: 1px solid var(--hair);
+}
+
+/* The 900x640 minimum: trim the vertical slack, never the content. */
+@media (max-height: 700px) {
+  .repair-screen {
+    gap: 14px;
+  }
+
+  .contrast-spot {
+    padding: 10px 0;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.axis-offer {
+    transition: none;
+  }
+}
+
+/*
+ * ─── Teach Dee (BUILD-PLAN 2.4) ───
+ * The same language as the Repair tab: one column that scrolls itself, flat hairline sections for what is
+ * informational (the reveal, the misses), one inset group for the openable rule list, .g-seg for every choice
+ * of the reading, and ONE bone primary per phase (Deal, Next, Rewrite, Try again). Holds / does not hold is
+ * told by words, never by colour: a verdict on a rule is a fact, not an alarm, and mint is never a result.
+ */
+.teach-screen {
+  max-width: 720px;
+  margin: 0 auto;
+  max-height: calc(100vh - 66px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 24px;
+}
+
+.teach-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.teach-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.teach-back {
+  margin-left: -10px;
+}
+
+.teach-title {
+  margin: 0;
+  flex: 1;
+}
+
+.teach-progress {
+  font-variant-numeric: tabular-nums;
+}
+
+.teach-quote {
+  margin: 0;
+  font-size: var(--t-head);
+  line-height: 1.5;
+  color: var(--ink-1);
+  padding-left: 12px;
+  border-left: 2px solid var(--hair-strong);
+}
+
+.teach-play .teach-quote {
+  font-size: var(--t-body);
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.teach-dee {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.teach-dee-say {
+  margin: 0;
+  padding-top: 6px;
+  font-size: var(--t-head);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink-1);
+  max-width: 46ch;
+}
+
+.teach-rule-text {
+  font-size: var(--t-head);
+  color: var(--ink-1);
+  line-height: 1.4;
+}
+
+.teach-reading {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.teach-field {
+  display: contents;
+}
+
+.teach-field > .g-seg,
+.teach-field > select {
+  justify-self: start;
+}
+
+.teach-error {
+  margin: 0;
+  font-size: var(--t-body);
+  color: var(--ink-1);
+  font-weight: 500;
+}
+
+.teach-start,
+.teach-next {
+  align-self: flex-start;
+}
+
+.teach-strip {
+  display: flex;
+  gap: 6px;
+}
+
+/* Where the rule applies is a filled dot, a near-miss a ring; done spots dim. Shape, not hue. */
+.teach-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ink-2);
+}
+
+.teach-dot[data-applies='true'] {
+  background: var(--ink-2);
+}
+
+.teach-dot[data-state='now'] {
+  box-shadow: inset 0 0 0 1.5px var(--ink-1);
+}
+
+.teach-dot[data-state='now'][data-applies='true'] {
+  background: var(--ink-1);
+}
+
+.teach-dot[data-state='done'] {
+  opacity: 0.4;
+}
+
+.teach-tag {
+  margin: 0;
+  color: var(--ink-1);
+}
+
+.teach-deal {
+  padding: 4px 0;
+}
+
+.teach-moves,
+.teach-diagnose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.teach-reveal {
+  display: flex;
+  flex-direction: column;
+}
+
+.teach-reveal-row {
+  margin: 0;
+  padding: 6px 0;
+  font-size: var(--t-body);
+  color: var(--ink-2);
+}
+
+.teach-reveal-row[data-holds='false'] {
+  color: var(--ink-1);
+  font-weight: 500;
+}
+
+.teach-engine {
+  color: var(--ink-1);
+}
+
+.teach-why {
+  margin: 0;
+  padding-bottom: 4px;
+}
+
+.teach-summary {
+  margin: 0;
+}
+
+.teach-misses {
+  display: flex;
+  flex-direction: column;
+}
+
+.teach-miss {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+}
+
+.teach-miss-text {
+  font-size: var(--t-body);
+  color: var(--ink-1);
+  line-height: 1.4;
+}
+
+.teach-finding {
+  margin: 0;
+}
+
+.teach-diagnosis,
+.teach-variable {
+  margin: 0;
+}
+
+.teach-variable {
+  font-size: var(--t-body);
+  color: var(--ink-1);
+  line-height: 1.5;
+}
+
+.teach-ask {
+  margin: 0;
+  color: var(--ink-1);
+}
+
+.teach-rewrite {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+@media (max-height: 700px) {
+  .teach-panel {
+    gap: 9px;
+  }
+
+  .teach-reveal-row {
+    padding: 4px 0;
+  }
+}

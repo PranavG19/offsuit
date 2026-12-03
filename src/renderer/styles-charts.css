@@ -1,0 +1,648 @@
+/*
+ * PREFLOP CHART TRAINER (N3), built as demo/glass/charts.html. No mint anywhere in this file: V2
+ * reserves it, and severity here is carried by type weight and a corner notch instead.
+ *
+ * LAYOUT. The screen is exactly the shell's height (--screen-h), so the page never scrolls. Column 1
+ * is a 288px side column with a right hairline: the spot and seat segmented controls, the width stat,
+ * the classes, the rules, the boundary tags and the captions. It scrolls itself (with an edge fade) when
+ * it is taller than the window, which it is at both documented sizes. Column 2 is the grid: its head
+ * (label + legend), the 13x13 grid filling whatever height is left, and the quiz group under it. The
+ * grid's cells are 1fr tracks, so the binding axis is whatever the window leaves; charts.spec test 10
+ * pins a 28px floor at 900x640 (measured ~34px there).
+ */
+.charts-screen {
+  box-sizing: border-box;
+  height: var(--screen-h);
+  display: grid;
+  grid-template-columns: 288px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 24px;
+  row-gap: 0;
+  align-items: start;
+}
+
+/* The side column's right hairline, drawn once down both of its rows (the spot control sits in row 1,
+ * the compressed form in row 2). RFI mode only: the other two modes span both columns. */
+.charts-screen[data-mode='rfi']::before {
+  content: '';
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  justify-self: end;
+  width: 1px;
+  margin-right: -0.5px;
+  background: var(--hair);
+  pointer-events: none;
+}
+
+.charts-screen > .charts-modes {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  margin-bottom: 8px;
+}
+
+.charts-screen > .compressed {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+/* The grid column spans both rows and starts at the screen top. */
+.charts-screen > .grid-panel {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+/*
+ * ─── Compressed form — first in DOM order (N3) ───
+ * Scrolls itself so the page never does; the bottom fades out over the last 28px so a cut line reads
+ * as "more below", not as a clipped panel.
+ */
+.compressed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 0 20px 24px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+}
+.compressed > * {
+  flex: none;
+}
+
+.position-row {
+  align-self: flex-start;
+}
+
+.chart-width-value {
+  color: var(--ink-1);
+}
+
+.charts-sect-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.charts-sect-caption {
+  font-size: var(--t-cap);
+  color: var(--ink-3);
+}
+
+/* Classes: a flat list (hairlines between rows, no container). Name, cell count, score on the row;
+ * the description under the name. The "review" tag, when present, sits after the name. */
+.class-list,
+.rule-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.class-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto 30px;
+  grid-template-areas:
+    'nm rv n sc'
+    'ds ds ds ds';
+  column-gap: 10px;
+  align-items: baseline;
+  padding: 6px 0;
+}
+.class-label {
+  grid-area: nm;
+  font-size: var(--t-body);
+  font-weight: 500;
+  color: var(--ink-1);
+}
+.class-review {
+  grid-area: rv;
+  justify-self: start;
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  background: var(--fill-1);
+  font-size: var(--t-cap);
+  font-weight: 500;
+  color: var(--ink-1);
+}
+.class-cells {
+  grid-area: n;
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  text-align: right;
+}
+/* The per-class drill readout. Tabular so the column does not jitter as scores tick over. */
+.class-score {
+  grid-area: sc;
+  font-size: var(--t-foot);
+  color: var(--ink-2);
+  text-align: right;
+}
+.class-score[data-attempts='0'] {
+  color: var(--ink-3);
+}
+.class-desc {
+  grid-area: ds;
+  font-size: var(--t-foot);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+/* Rules: 13px, numbered with tertiary tabular numerals in an 18px gutter. */
+.rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  counter-reset: item;
+}
+.rule-row {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  font-size: var(--t-body);
+  line-height: 1.45;
+  color: var(--ink-1);
+  counter-increment: item;
+}
+.rule-row::before {
+  content: counter(item);
+  padding-top: 1px;
+  font-size: var(--t-foot);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+/* Boundary combos: flat, non-interactive tags. The side of the frontier they sit on is told by ink
+ * (still opens: ink-1; already folds: ink-2), never by hue. */
+.boundary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.boundary-chip {
+  padding: 3px 7px;
+  border-radius: var(--r-xs);
+  background: var(--fill-0);
+  font-size: var(--t-foot);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.boundary-chip[data-open='true'] {
+  color: var(--ink-1);
+}
+
+.chart-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chart-note {
+  margin: 0;
+}
+
+/* ─── Grid panel: head (label + legend), the grid, the quiz ─── */
+.grid-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.grid-panel > :not(.chart-grid) {
+  flex: none;
+}
+
+.grid-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+/*
+ * ─── The grid language (shared by Charts, Bank, Equity and Ranges) ───
+ * An OPAQUE base under the grid so the coat's wallpaper never tints data cells into a fake heatmap,
+ * and opaque graphite cells (the kit's --cell-* tokens, set in styles-glass.css). Cells carry three
+ * states only: in (--cell-in), out (--cell-out), and the boundary, which is a 10px CORNER NOTCH — an
+ * annotation, never a ring, because a ring means focus (or, on Charts, the revealed cell).
+ */
+.chart-grid,
+.equity-range-grid,
+.range-editor-grid {
+  --grid-base: color-mix(in srgb, var(--cell-out) 72%, black);
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  grid-template-rows: repeat(13, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-ctl);
+  background: var(--grid-base);
+  box-shadow: inset 0 0 0 0.5px var(--hair-strong);
+}
+.chart-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.chart-cell,
+.equity-range-cell,
+.range-editor-cell {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-xs);
+  font: inherit;
+  font-size: var(--t-cap);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  background: var(--cell-out);
+  overflow: hidden;
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease), filter var(--dur-1) var(--ease);
+}
+
+/* Cells that are buttons (Equity, Ranges) answer the pointer on the shared ramp: lift, then press. */
+.equity-range-cell,
+.range-editor-cell {
+  cursor: pointer;
+}
+.equity-range-cell:hover,
+.range-editor-cell:hover {
+  filter: brightness(1.3);
+  color: var(--ink-1);
+}
+.equity-range-cell:active,
+.range-editor-cell:active {
+  filter: brightness(1.5);
+}
+.equity-range-cell:focus-visible,
+.range-editor-cell:focus-visible {
+  z-index: 1;
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 2px;
+}
+
+/* The boundary: a corner notch in the cell's top-right. Brighter on an in cell than on an out one. */
+.chart-cell[data-boundary='true']::after,
+.grid-swatch[data-kind='boundary']::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-top: 10px solid var(--ink-1);
+  border-left: 10px solid transparent;
+  border-top-right-radius: var(--r-xs);
+  pointer-events: none;
+}
+.chart-cell[data-boundary='true'][data-open='false']::after {
+  border-top-color: var(--ink-2);
+}
+
+/*
+ * The cell the last commit was about: a solid 2px ring in full ink, which reads against both faces
+ * (charts.spec 6b measures the luminance gap on an in and an out cell). The cell settles in with an
+ * opacity fade as its ring lands (offsuit-surface-in, from styles.css); reduced-motion guard below.
+ */
+.chart-grid .chart-cell[data-revealed='true'] {
+  border: 2px solid var(--ink-1);
+  animation: offsuit-surface-in var(--motion-fast) var(--ease-out);
+}
+
+/* Row-staggered fade-in when a grid first appears (and when the seat changes). Opacity only. */
+@keyframes grid-cell-in {
+  from {
+    opacity: 0;
+  }
+}
+.chart-grid.is-entering .chart-cell,
+.equity-range-grid.is-entering .equity-range-cell,
+.range-editor-grid.is-entering .range-editor-cell {
+  animation: grid-cell-in var(--dur-3) var(--ease) both;
+  animation-delay: calc(var(--r, 0) * 18ms);
+}
+.chart-grid.is-entering .chart-cell[data-revealed='true'] {
+  animation: offsuit-surface-in var(--motion-fast) var(--ease-out);
+}
+
+/* The legend: swatches drawn as the cells are — the same faces, a hairline, the same notch. */
+.grid-legend,
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-foot);
+  color: var(--ink-2);
+}
+.grid-legend-item,
+.chart-legend .legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.grid-swatch,
+.chart-legend .legend-swatch {
+  position: relative;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: var(--cell-out);
+  box-shadow: inset 0 0 0 0.5px var(--hair-strong);
+  overflow: hidden;
+}
+.grid-swatch[data-kind='open'],
+.grid-swatch[data-kind='boundary'] {
+  background: var(--cell-in);
+}
+.grid-swatch[data-kind='boundary']::after {
+  border-top-width: 5px;
+  border-left-width: 5px;
+}
+
+/* ─── The quiz: one horizontal inset group (no separators): cards, the seat over the verdict, and
+ * the two answers with trailing keycaps. ─── */
+.drill {
+  padding: 10px 12px;
+}
+.drill-prompt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.drill-hand {
+  display: flex;
+  gap: 4px;
+}
+/* Smaller than the table's small card: this group shares the grid column. */
+.drill .card,
+.drill .card-back {
+  width: 34px;
+  height: 47px;
+  border-radius: 7px;
+  padding: 4px 5px;
+}
+.drill .card .card-rank {
+  font-size: var(--t-head);
+}
+.drill .card .card-pip {
+  font-size: var(--t-cap);
+}
+.drill-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.drill-seat {
+  color: var(--ink-1);
+}
+.drill-keys {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.charts-screen .drill-key {
+  gap: 8px;
+  padding: 0 8px 0 14px;
+}
+
+.drill > .chart-note {
+  color: var(--ink-3);
+}
+
+.charts-screen .drill-feedback {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  min-height: 18px;
+  font-size: var(--t-foot);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+/*
+ * SEVERITY BY WEIGHT, NEVER COLOUR (V2). A miss states the correction in full ink at 500; a correct
+ * commit states the same fact quietly. Neither is coloured and neither is praised (G3).
+ */
+.charts-screen .drill-feedback[data-verdict='wrong'] .drill-verdict {
+  color: var(--ink-1);
+  font-weight: 500;
+}
+.charts-screen .drill-feedback[data-verdict='right'] .drill-verdict {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+/* "last" and the class name scope the verdict without competing with it. */
+.charts-screen .drill-when,
+.charts-screen .drill-tag {
+  color: var(--ink-3);
+}
+
+/* ─── Mode toggle (RFI vs Defense) + Defense drill ───────────────────────────────
+ * The defense drill is the Charts screen's second mode (no tab budget for a 14th tab). The toggle is a
+ * kit segmented control (.g-seg with the sliding thumb). In the two drill modes the drill panel spans
+ * both columns under the toggle and scrolls itself. The .defense-* classes are shared with the Train
+ * reading drills, so only rules scoped to .charts-screen change them here. */
+.charts-screen > .defense-drill {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  max-height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.charts-screen .defense-when,
+.charts-screen .defense-tag {
+  font-size: var(--t-foot);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-3);
+}
+.charts-screen .defense-spots {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.charts-screen .defense-width {
+  width: auto;
+}
+/* The prompt is the same horizontal inset group as the RFI quiz: cards, then the keys at the right. */
+.charts-screen .defense-prompt {
+  border-radius: var(--r-group);
+  background: var(--fill-0);
+  box-shadow: inset 0 0 0 0.5px var(--hair-strong);
+  padding: 10px 12px;
+}
+.charts-screen .defense-hand {
+  gap: 4px;
+}
+.charts-screen .defense-hand .card,
+.charts-screen .defense-hand .card-back {
+  width: 34px;
+  height: 47px;
+  border-radius: 7px;
+  padding: 4px 5px;
+}
+.charts-screen .defense-hand .card .card-rank {
+  font-size: var(--t-head);
+}
+.charts-screen .defense-hand .card .card-pip {
+  font-size: var(--t-cap);
+}
+.charts-screen .defense-keys {
+  gap: 8px;
+}
+.charts-screen .defense-key {
+  gap: 8px;
+  padding: 0 8px 0 14px;
+}
+.charts-screen .defense-feedback {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+}
+.charts-screen .defense-feedback[data-verdict='wrong'] .defense-verdict {
+  color: var(--ink-1);
+  font-weight: 500;
+}
+.charts-screen .defense-feedback[data-verdict='right'] .defense-verdict {
+  color: var(--ink-2);
+}
+
+.defense-drill {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.defense-spots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.defense-spot-btn {
+  padding: 5px 10px;
+  font-size: 12px;
+  background: var(--surface-hi);
+  color: var(--text-lo);
+}
+
+.defense-spot-btn[data-active='true'] {
+  color: var(--ink);
+  background: var(--card-face);
+  font-weight: 600;
+}
+
+.defense-width {
+  width: 100%;
+}
+
+.defense-prompt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 12px 16px;
+}
+
+.defense-hand {
+  display: flex;
+  gap: 6px;
+}
+
+.defense-keys {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.defense-key {
+  padding: 7px 14px;
+  font-size: 13px;
+}
+
+.defense-feedback {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 18px;
+  font-size: 12px;
+  color: var(--text-lo);
+}
+
+/* Severity by weight, never colour (V2 parity with the RFI drill). */
+.defense-feedback[data-verdict='wrong'] .defense-verdict {
+  color: var(--text-hi);
+  font-weight: 600;
+}
+
+/* The Sight (board-reading) drill shows more than the compact hand-reading row — two card groups plus
+   the nine category keys — so its prompt stacks vertically and the keys wrap, overriding .defense-prompt's
+   single centred row and .defense-keys' right-push/no-wrap. Layout-only; reuses the same card + key look. */
+.board-reading-drill .defense-prompt {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.board-reading-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.board-reading-keys {
+  flex-wrap: wrap;
+  margin-left: 0;
+}
+
+.defense-feedback[data-verdict='right'] .defense-verdict {
+  color: var(--text-lo);
+  font-weight: 400;
+}
+
+.defense-when {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-lo);
+}
+
+.defense-tag {
+  font-size: 10px;
+  color: var(--text-lo);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* The revealed-cell settle-in and the grid's row stagger respect a reduced-motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  .chart-grid .chart-cell,
+  .chart-grid .chart-cell[data-revealed='true'],
+  .chart-grid.is-entering .chart-cell,
+  .chart-grid.is-entering .chart-cell[data-revealed='true'],
+  .equity-range-grid.is-entering .equity-range-cell,
+  .range-editor-grid.is-entering .range-editor-cell {
+    animation: none;
+  }
+}

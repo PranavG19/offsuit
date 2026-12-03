@@ -1,0 +1,195 @@
+/* ASSESSMENT screen — the weekly assessment block, as the glass mockup. Deliberately spare and shows NO
+ * severity colour during play (the whole point is withheld feedback). The spot sits flat in the coat
+ * (pot, board, your hand — no card around it); the action buttons sit in the same float glass as the
+ * table's dock, each with its trailing keycap. The end-of-block reveal is flat too: the score is the
+ * shared stat at --t-stat in neutral ink (a neutral instrument, not praise or alarm), the costliest
+ * decisions are a flat list behind a severity edge, and Done is the one bone primary. */
+
+.assessment-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding-top: 8px;
+}
+
+.assessment-play,
+.assessment-reveal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.assessment-progress {
+  font-size: var(--t-foot);
+  font-weight: 500;
+  color: var(--ink-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.assessment-note {
+  color: var(--ink-3);
+  font-size: var(--t-body);
+  text-align: center;
+  margin: -8px 0 0;
+}
+
+/* The spot: flat, between two hairlines. */
+.assessment-table {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+.assessment-pot {
+  font-size: var(--t-t3);
+  font-weight: 600;
+  color: var(--ink-1);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.assessment-board,
+.assessment-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.assessment-board-empty {
+  font-size: var(--t-foot);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.assessment-hero-label {
+  font-size: var(--t-foot);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.assessment-hero-stack {
+  font-size: var(--t-body);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The controls: the table dock's float glass (it is the one thing on this screen that floats). */
+.assessment-controls {
+  display: flex;
+  align-self: center;
+  gap: 6px;
+  padding: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  background: var(--float);
+  -webkit-backdrop-filter: var(--float-blur);
+  backdrop-filter: var(--float-blur);
+  border: 1px solid var(--float-rim);
+  border-radius: var(--r-dock);
+  box-shadow: var(--float-highlight), var(--float-shadow);
+}
+.assessment-controls .pill {
+  padding: 0 8px 0 12px;
+  gap: 8px;
+}
+.assessment-controls .pill:disabled .g-kbd { opacity: 0.6; }
+
+/* The single end-of-block reveal: flat, centred, the score leading. */
+.assessment-reveal {
+  align-items: center;
+  text-align: center;
+  padding: 18px 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  animation: offsuit-panel-in var(--dur-3) var(--ease);
+}
+
+.assessment-reveal-title {
+  font-size: var(--t-t3);
+  font-weight: 600;
+  color: var(--ink-1);
+  margin: 0;
+}
+
+/* Plain ink, NOT mint: the assessment score is a neutral instrument. */
+.assessment-score {
+  margin-top: 4px;
+  color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.assessment-sample {
+  margin-top: -8px;
+  font-size: var(--t-foot);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.assessment-spread {
+  font-size: var(--t-body);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The costliest-decisions post-mortem: a flat list, left-aligned, each message behind a severity edge
+ * (amber notable, coral serious). data-severity carries it for the e2e; the words carry it too. */
+.assessment-leaks {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  text-align: left;
+  margin-top: 4px;
+}
+
+.assessment-leaks-head {
+  font-size: var(--t-foot);
+  font-weight: 500;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+
+.assessment-leaks-empty {
+  font-size: var(--t-body);
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.assessment-leak {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0 8px 12px;
+  border-left: 2px solid var(--hair-strong);
+}
+.assessment-leak + .assessment-leak { margin-top: 8px; }
+.assessment-leak[data-severity='notable'] { border-left-color: var(--amber); }
+.assessment-leak[data-severity='serious'] { border-left-color: var(--coral); }
+
+.assessment-leak-hand {
+  font-size: var(--t-foot);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.assessment-leak-message {
+  font-size: var(--t-body);
+  color: var(--ink-1);
+  line-height: 1.5;
+}
+
+.assessment-done {
+  margin-top: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assessment-reveal {
+    animation: none;
+  }
+}

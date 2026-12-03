@@ -1,0 +1,198 @@
+/*
+ * Spacing queue (Train → Upkeep) — a maintenance readout, so it is typeset as flat hairline tables of
+ * facts, not cards and not a call to action: no container in the coat, no primary button. V2: no mint
+ * anywhere, and no colour carries meaning; a refused invariant is told apart from a held one by its
+ * wording and weight, the only channels that survive a colour-blind read.
+ *
+ * The column scrolls itself and is bounded by the same budget the lesson and profile columns use, so
+ * the document never scrolls and the tab bar cannot leave a 640px viewport.
+ */
+
+.spacing-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 720px;
+  margin: 0 auto;
+  max-height: calc(100vh - 66px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 24px;
+}
+
+.spacing-framing,
+.spacing-ladder,
+.spacing-queue,
+.spacing-concepts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The framing label is the screen's title: the 17/600 title3, so the readout has a head. */
+.spacing-framing > .stat-label {
+  font-size: var(--t-t3);
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
+.spacing-note {
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.spacing-check {
+  font-size: var(--t-foot);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.spacing-check[data-flat='false'],
+.spacing-check[data-rejected='false'] {
+  color: var(--ink-1);
+  font-weight: 500;
+}
+
+.spacing-empty {
+  font-size: var(--t-body);
+  color: var(--ink-3);
+  padding: 10px 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+/* The two tables: hairline rows between a top and a bottom rule, tabular figures. */
+.wave-list,
+.due-rows {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+.wave-row,
+.due-row {
+  display: grid;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 2px;
+  font-size: var(--t-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.wave-row {
+  grid-template-columns: 64px 64px 96px 1fr;
+}
+
+.due-row {
+  grid-template-columns: minmax(0, 1fr) 96px 64px 88px 116px;
+}
+
+.wave-row[data-mode='probe'] {
+  /* The decay probe is the wave Q5 turns on, so it is weighted, not tinted. */
+  font-weight: 500;
+}
+
+.wave-day,
+.due-concept,
+.concept-id {
+  color: var(--ink-1);
+}
+
+.wave-reps,
+.wave-mode,
+.due-wave,
+.due-reps,
+.due-mode {
+  color: var(--ink-2);
+}
+
+.wave-gap,
+.due-overdue {
+  color: var(--ink-3);
+}
+
+/* Every concept on record: a flat hairline row each, with its one (secondary) action. */
+.concept-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 2px;
+  border-top: 1px solid var(--hair);
+}
+
+.concept-row:last-child {
+  border-bottom: 1px solid var(--hair);
+}
+
+.concept-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px 160px;
+  gap: 12px;
+  align-items: baseline;
+  font-size: var(--t-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.concept-id {
+  font-weight: 500;
+}
+
+.concept-status {
+  color: var(--ink-2);
+}
+
+.concept-next {
+  color: var(--ink-3);
+}
+
+.concept-reason {
+  font-size: var(--t-foot);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.probe-miss {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+.miss-outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hair);
+}
+
+.miss-gaps {
+  font-size: var(--t-foot);
+  font-weight: 500;
+  color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.miss-outcome {
+  display: grid;
+  grid-template-columns: 60px 168px 92px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  font-size: var(--t-foot);
+  line-height: 1.45;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.miss-index {
+  color: var(--ink-1);
+}
+
+.miss-reopen,
+.miss-gap {
+  color: var(--ink-2);
+}

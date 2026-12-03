@@ -1,0 +1,277 @@
+/*
+ * SPOTS (Train → Spots, the puzzle screen) in the glass language. Two columns inside the Train body:
+ * the spot (header, the table, the decision) on the left, and the tutor rail on the right behind a
+ * hairline — the same split as the Math drill's kind column, mirrored. Everything is flat type on the
+ * coat: no translucent cards. Colour by the role map only: the verdict is told by wording and weight
+ * (no mint for "correct", no coral sentence), and the one primary is the bone forward action
+ * (Now play it / Continue / Next puzzle), each with the ↩ keycap Enter actually takes.
+ *
+ * BUDGET: the screen is exactly --screen-h tall and the page never scrolls; the rail column scrolls
+ * itself (its transcript is bounded by styles-lesson.css) and the decision cell does too if a long
+ * explanation ever outgrows the window.
+ */
+.puzzle-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  column-gap: 28px;
+  row-gap: 18px;
+  height: var(--screen-h);
+  max-width: 1000px;
+}
+
+.puzzle-screen > .puzzle-header,
+.puzzle-screen > .puzzle-table {
+  grid-column: 1;
+}
+
+/* The decision cell: whichever of classify / classify verdict / controls / verdict / complete is up. */
+.puzzle-screen > .puzzle-classify,
+.puzzle-screen > .puzzle-classify-verdict,
+.puzzle-screen > .puzzle-controls,
+.puzzle-screen > .puzzle-verdict,
+.puzzle-screen > .puzzle-complete {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: start;
+  max-height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  /* Room for the 2px focus ring at a 2px offset inside the scroll box. */
+  padding: 4px;
+  margin: -4px;
+}
+
+/* ─── Header: progress, the jump picker, the module, the title and the setup ─── */
+.puzzle-header {
+  display: flex;
+  flex-direction: column;
+}
+
+.puzzle-picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.puzzle-picker-label {
+  font-size: var(--t-foot);
+  font-weight: 500;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Jump-to-any-scenario dropdown. A native select so it is compact (one row), keyboard-accessible, and
+ * scales to any library size without its own layout budget. */
+.puzzle-picker {
+  height: var(--h-sm);
+  max-width: 60%;
+  padding: 0 8px;
+  font: inherit;
+  font-size: var(--t-foot);
+  cursor: pointer;
+}
+
+.puzzle-picker:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 2px;
+}
+
+/* The curriculum module this spot sits in — a caption over the title, so the preflop→river
+ * progression is legible while playing. */
+.puzzle-module {
+  margin-top: 10px;
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+}
+
+.puzzle-title {
+  margin: 2px 0 0;
+  font-size: var(--t-t2);
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  line-height: 1.25;
+  color: var(--ink-1);
+}
+
+.puzzle-setup {
+  margin-top: 4px;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 60ch;
+}
+
+/* ─── The table: a flat hairline section — the price line, then the board beside the hero's hand ─── */
+.puzzle-table {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: 32px;
+  row-gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+/* The pot governs every price decision: full ink, medium weight, tabular. */
+.puzzle-pot {
+  flex-basis: 100%;
+  font-size: var(--t-body);
+  font-weight: 500;
+  color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The price the hero is being laid, shown only when facing a bet. Size and weight make it the focal
+ * number; no hue (mint is "your turn" only). It fades in as the bet appears — opacity only. */
+.puzzle-odds {
+  flex-basis: 100%;
+  margin-top: -6px;
+  font-size: var(--t-head);
+  font-weight: 600;
+  color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
+  animation: offsuit-surface-in var(--dur-3) var(--ease);
+}
+
+.puzzle-board,
+.puzzle-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.puzzle-board-empty {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+}
+
+.puzzle-hero-label,
+.puzzle-hero-stack {
+  font-size: var(--t-foot);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.puzzle-hero-label {
+  font-weight: 500;
+}
+
+/* ─── The decision ─── */
+.puzzle-controls,
+.puzzle-classify-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The shortcut keycap trails the action label (styled by the kit's .g-kbd). */
+.puzzle-controls .pill {
+  padding-right: 8px;
+}
+
+/* State 1 CLASSIFY — name the spot before acting: the prompt, then the closed set of spot types. */
+.puzzle-classify,
+.puzzle-classify-verdict,
+.puzzle-verdict,
+.puzzle-complete {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.puzzle-classify-verdict,
+.puzzle-verdict,
+.puzzle-complete {
+  animation: offsuit-surface-in var(--dur-3) var(--ease);
+}
+
+.puzzle-classify-prompt {
+  font-size: var(--t-head);
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
+/* The graded conclusion: the band sentence, 15/600 ink-1 either way — wording carries right/wrong. */
+.puzzle-verdict-head,
+.puzzle-score {
+  font-size: var(--t-head);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-1);
+}
+
+.puzzle-explanation {
+  margin: 0;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 62ch;
+}
+
+/* Completion: the score and the recap, then one row of actions — the forward primary leads, Replay is
+ * tertiary. */
+.puzzle-complete {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 8px;
+}
+
+.puzzle-complete > .puzzle-score,
+.puzzle-complete > .puzzle-recap {
+  flex-basis: 100%;
+}
+
+/* Per-decision recap on the completion screen: one numbered line per hero decision, tertiary numerals
+ * like the drill's method. The wording names the leak; no hue. */
+.puzzle-recap {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.puzzle-recap-step {
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-1);
+}
+
+.puzzle-recap-step[data-correct='true'] {
+  color: var(--ink-2);
+}
+
+/* ─── The tutor rail: the right column behind a hairline, flat (no panel of its own) ─── */
+.puzzle-rail {
+  display: block;
+  grid-column: 2;
+  grid-row: 1 / -1;
+  min-height: 0;
+  padding-left: 20px;
+  border-left: 1px solid var(--hair);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.puzzle-rail .lesson-input {
+  width: 100%;
+  padding: 7px 10px;
+  font-size: var(--t-body);
+  resize: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puzzle-verdict,
+  .puzzle-complete,
+  .puzzle-odds,
+  .puzzle-classify-verdict {
+    animation: none;
+  }
+}

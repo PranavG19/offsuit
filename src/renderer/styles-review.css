@@ -1,0 +1,198 @@
+/*
+ * Hand review (replay a finished hand decision by decision), as the glass mockup. The hand picker is an
+ * actionable list, so it is the one inset group: openable rows with 24px mini cards, the decision count
+ * and a chevron. The replay itself is informational, so it sits flat in the coat: a 12/500 step label,
+ * the cards, the figures as the shared stat component (value over label), the action, and the verdict
+ * behind a severity edge (amber notable, coral serious). Next is the one bone primary. Nothing signals
+ * with colour alone: every verdict states its severity in words.
+ */
+
+.review-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 20px 8px;
+  max-width: 600px;
+  margin: 0 auto;
+  /* The screen height under the title bar (the kit's --screen-h). */
+  max-height: var(--screen-h);
+}
+
+.review-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.review-title {
+  color: var(--ink-1);
+}
+
+.review-progress {
+  font-size: var(--t-body);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.review-back {
+  margin-left: auto;
+}
+
+/* The one block allowed to give up height, so the step controls below stay on screen. Flat: a
+ * hairline above and below, no card. */
+.review-step {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.review-street {
+  font-size: var(--t-foot);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.review-cards {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.review-card-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The figures: stat components. The label is first in the DOM, so the column is reversed to put the
+ * value over it. */
+.review-numbers {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.review-numbers > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.review-number-label {
+  font-size: var(--t-foot);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.review-number-value {
+  font-size: var(--t-t2);
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  line-height: 1.1;
+  color: var(--ink-1);
+}
+/* The result is a delta: mint for a win, coral for a loss, neutral at break-even. */
+.review-number-value[data-testid='review-net']:not([data-value='0']) { color: var(--mint); }
+.review-number-value[data-testid='review-net'][data-value^='-'] { color: var(--coral); }
+
+.review-action {
+  font-size: var(--t-t3);
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
+.review-verdict {
+  border-left: 2px solid var(--hair-strong);
+  padding: 2px 0 2px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.review-verdict[data-severity='notable'] {
+  border-left-color: var(--amber);
+}
+
+.review-verdict[data-severity='serious'] {
+  border-left-color: var(--coral);
+}
+
+.review-verdict-severity {
+  font-size: var(--t-foot);
+  font-weight: 500;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.review-verdict[data-severity='notable'] .review-verdict-severity { color: var(--amber); }
+.review-verdict[data-severity='serious'] .review-verdict-severity { color: var(--coral); }
+
+.review-verdict-message {
+  font-size: var(--t-body);
+  line-height: 1.55;
+  color: var(--ink-1);
+  max-width: 62ch;
+}
+
+.review-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.review-hint {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  margin-left: auto;
+}
+
+/* ─── The history list that opens a review (Profile tab) ─── */
+
+/* An inset group that owns the rest of the column, so it scrolls to reach every logged hand. */
+.review-list {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.review-list > * { flex: none; }
+
+.review-hand-row {
+  padding: 8px 14px;
+}
+
+.review-hand-number {
+  font-size: var(--t-body);
+  color: var(--ink-2);
+  min-width: 44px;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-hand-cards {
+  display: flex;
+}
+
+.review-hand-steps {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-empty {
+  font-size: var(--t-body);
+  color: var(--ink-3);
+  padding: 8px 0;
+}
+.review-list > .review-empty { padding: 12px 14px; }

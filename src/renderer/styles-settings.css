@@ -1,0 +1,272 @@
+/*
+ * Settings and privacy, as the glass mockup. One scrolling column of sections titled by the shared
+ * 12/500 label (title case, never an uppercase eyebrow). The privacy statement (the tutor, where
+ * anything goes, what is and is never sent, rejected answers) is informational, so it is flat: copy and
+ * hairline lists in the coat, no cards. The three settings that act — reading verdicts aloud, a sound
+ * on a mistake, the theme — are inset groups holding one row each: the note on the left, the control
+ * on the right. On/off settings are .g-switch switches (the track is mint when ON, the one colour role
+ * mint keeps here); the theme is a segmented control with the one sliding thumb.
+ *
+ * Live vs off for the tutor is carried by weight and ink, not colour. Coral appears once, on the delete
+ * control, the one irreversible action in the app.
+ *
+ * The column scrolls: this screen is a document, and truncating a privacy statement to fit 640px of
+ * window would be the one failure mode worth avoiding above all others here.
+ */
+.settings-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 12px 20px 32px;
+  max-width: 600px;
+  margin: 0 auto;
+  /* The screen height under the title bar (the kit's --screen-h): the column scrolls itself, so the
+     document never grows a scrollbar. */
+  max-height: var(--screen-h);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.settings-section > .stat-label {
+  font-size: var(--t-foot);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* A flat block: the section's content in the coat. */
+.settings-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-state {
+  color: var(--ink-1);
+}
+
+/* Off is the quieter of the two states — it is the absence of an activity. */
+.settings-state[data-live='false'] {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.settings-copy {
+  font-size: var(--t-body);
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 62ch;
+}
+
+.settings-note {
+  font-size: var(--t-foot);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+/* What is (never) sent: a flat hairline list. */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+.settings-list li {
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-1);
+  padding: 8px 0;
+}
+.settings-list li + li { border-top: 1px solid var(--hair); }
+
+/* ─── Egress allowlist: a flat list of hosts ─── */
+.settings-hosts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+.settings-host {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--t-foot);
+  color: var(--ink-1);
+  padding: 8px 0;
+  word-break: break-all;
+}
+.settings-host + .settings-host { border-top: 1px solid var(--hair); }
+
+.settings-hosts-empty {
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink-1);
+  padding: 8px 0;
+}
+
+/* ─── The tutor's switch: a verb button ("Turn the tutor off") and its note ─── */
+.settings-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ─── Settings that act: one inset group, one row — note left, control right ─── */
+.settings-rows {
+  gap: 0;
+}
+.settings-rows > .settings-switch {
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 8px 8px 8px 14px;
+}
+.settings-rows .settings-note {
+  order: -1;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-body);
+  color: var(--ink-2);
+}
+.settings-toggle-switch,
+.settings-theme {
+  flex: none;
+}
+/* The switch's On/Off text sits before its track; the ON state reads in ink-1 (kit .g-switch). */
+.settings-toggle-switch {
+  min-width: 64px;
+  justify-content: flex-end;
+}
+
+/* ─── Guard diagnostics ─── */
+.settings-count {
+  font-size: var(--t-t2);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-failures {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+.settings-failure {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 0;
+}
+.settings-failure + .settings-failure { border-top: 1px solid var(--hair); }
+
+.settings-failure-head {
+  font-size: var(--t-body);
+  font-weight: 500;
+  color: var(--ink-1);
+}
+
+.settings-failure-why {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--t-cap);
+  line-height: 1.5;
+  color: var(--ink-2);
+  word-break: break-word;
+}
+
+/* ─── The one hard delete ─── */
+.settings-danger {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+
+.settings-confirm-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--t-foot);
+  font-weight: 500;
+  color: var(--ink-2);
+  width: 100%;
+}
+
+.settings-confirm-input {
+  height: var(--h-ctl);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-ctl);
+  background: var(--fill-0);
+  color: var(--ink-1);
+  font: inherit;
+  font-size: var(--t-body);
+  padding: 0 10px;
+  width: 100%;
+}
+
+.settings-confirm-input:focus {
+  outline: 1.5px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Serious: coral, on the secondary button geometry. */
+.settings-delete-button {
+  height: var(--h-ctl);
+  padding: 0 14px;
+  border: 1px solid var(--coral);
+  border-radius: var(--r-ctl);
+  background: transparent;
+  color: var(--coral);
+  font: inherit;
+  font-size: var(--t-body);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+
+.settings-delete-button:hover:not(:disabled) {
+  background: var(--coral);
+  color: var(--ink-on-bone);
+}
+.settings-delete-button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 2px;
+}
+
+/* Disabled is the resting state: the gate is that this stays unclickable until the phrase is typed,
+   so it reads as unavailable — no fill, no edge, ink-3. */
+.settings-delete-button:disabled {
+  border-color: var(--hair);
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+/* ─── Character, Celebrations and the trial (1.8): several rows in one group, each named in ink-1 ─── */
+.settings-row-title {
+  display: block;
+  font-weight: 500;
+  color: var(--ink-1);
+}
+.settings-seg { flex: none; }
+.settings-toggle-switch:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}

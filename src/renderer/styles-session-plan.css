@@ -1,0 +1,307 @@
+/*
+ * THE SESSION PLANNER (S1, S2, S2a, S3). Palette comes from styles.css: no new colours, and no mint
+ * and no red in this file. V2 reserves mint for win% and the fluency gate and red for irreversible,
+ * and a cut is neither — a dropped whole-task block is the plan working as specified, not an error.
+ * So a cut row and a refusal are carried by wording, type weight and position only; greyscale-print
+ * the panel and it says the same thing.
+ *
+ * BUDGET, measured rather than estimated. The shell spends 45px on the tab bar and 40px on
+ * .screen's vertical padding, so a column has 100vh - 85px: 555px in a 640px window. Home was a
+ * single 520px column reading bankroll → launcher → recent hands, and stacking a ~430px planner
+ * under that overflows the documented minimum, so home becomes two columns when the planner is
+ * present: the launcher column keeps its order on the left, the planner takes the right and spans
+ * it. The max-height on the panel is a valve, not a fix — session-plan.spec.ts asserts the document
+ * does not scroll at 900x640, so the day the panel outgrows the window is a failing test rather
+ * than a silent scrollbar over the learner's bankroll.
+ *
+ * The :has() selector rather than a plain .home-screen rule: home's single-column layout is still
+ * correct wherever the planner is absent, and scoping the override to "home WITH a planner in it"
+ * keeps this file from silently owning a layout it does not render.
+ */
+.home-screen:has(> .home-side > .session-planner),
+.home-screen:has(> .home-side > .home-game),
+.play-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  max-width: 1000px;
+  padding: 20px 32px;
+}
+
+/* The planner is a flat hairline table in the coat (informational, so no container): a title row with
+ * the view toggle, the Length and Mode rows beside their labels, the detail scrolling inside the column,
+ * and the one primary Start pinned under it. */
+.session-planner {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.session-planner > * {
+  flex: none;
+}
+.planner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.planner-title {
+  font-size: var(--t-t3);
+  font-weight: 600;
+  color: var(--ink-1);
+}
+.planner-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.planner-field-label {
+  min-width: 52px;
+}
+.planner-row {
+  display: inline-flex;
+}
+/* S2a on the control itself: a sitting length that is not a session length reads as one. */
+html .g-seg > .length-btn[data-session-length='false'] {
+  font-style: italic;
+}
+
+.session-planner > .planner-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.planner-plan,
+.planner-refusal {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.planner-detail {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-right: -8px;
+  padding-right: 8px;
+}
+.planner-detail > * {
+  flex: none;
+}
+
+/* ─── The six ingredients: label · share · minutes · count, one line each; zero rows in ink-2 ─── */
+.ingredient-list,
+.cut-list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ingredient-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px 70px 96px;
+  column-gap: 12px;
+  align-items: baseline;
+  padding: 7px 0;
+  font-size: var(--t-body);
+}
+.ingredient-label {
+  color: var(--ink-1);
+}
+.ingredient-share {
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ingredient-minutes {
+  text-align: right;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-1);
+}
+.ingredient-units {
+  font-size: var(--t-foot);
+  color: var(--ink-2);
+  text-align: right;
+  white-space: nowrap;
+}
+/* A skipped ingredient stays on the list and states its own minutes as 0 — S1 shows all six. */
+.ingredient-row[data-skipped='true'] .ingredient-label,
+.ingredient-row[data-skipped='true'] .ingredient-minutes {
+  color: var(--ink-2);
+}
+.ingredient-why {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  padding-left: 16px;
+  font-size: var(--t-foot);
+  color: var(--ink-3);
+}
+
+/* ─── S2: what a shorter sitting gave up — a section label over a flat two-column row ─── */
+.cut-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cut-panel > .stat-label {
+  font-size: var(--t-foot);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.cut-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  font-size: var(--t-body);
+}
+.cut-minutes {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-1);
+}
+.cut-none,
+.cut-order,
+.cut-protected,
+.planner-note {
+  font-size: var(--t-foot);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.free-roam-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ─── S2a: the refusal, and the route out of it ─── */
+.refusal-title {
+  font-size: var(--t-head);
+  font-weight: 600;
+  color: var(--ink-1);
+}
+.refusal-reason {
+  font-size: var(--t-foot);
+  color: var(--ink-2);
+}
+.refusal-route {
+  align-self: flex-start;
+}
+
+/* Start: the single-line large primary (36px, r8) with its caption centred beside it. The button element
+ * holds both, so only its first part wears the bone. */
+.planner-start {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.planner-start-cta {
+  height: var(--h-lg);
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--r-ctl);
+  font-size: var(--t-head);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink-on-bone);
+  background: var(--bone);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 0.5px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 14px -6px rgba(0, 0, 0, 0.5);
+  transition: background-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
+}
+.planner-start:hover .planner-start-cta {
+  background: var(--bone-hover);
+}
+.planner-start:active .planner-start-cta {
+  background: var(--bone-press);
+  transform: scale(0.98);
+}
+.planner-start:focus-visible {
+  outline: none;
+}
+.planner-start:focus-visible .planner-start-cta {
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 2px;
+}
+
+/*
+ * ─── Interleaving view (Q1/Q2/Q3) ───
+ * The panel already self-scrolls (max-height valve above), so this body scrolls within it and never
+ * grows the page. No colour: the refusal is stated in fuller ink, the pre-frame and spot rows quiet,
+ * matching the planner's V2 palette.
+ */
+.interleaving-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.interleaving-empty {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-lo);
+}
+
+.interleaving-spots {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  list-style: none;
+}
+
+.interleaving-spot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.interleaving-spot-class {
+  color: var(--text-hi);
+}
+
+.interleaving-spot-score {
+  font-size: 12px;
+  color: var(--text-lo);
+  font-variant-numeric: tabular-nums;
+}
+
+.interleaving-preframe {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 16px;
+  margin: 0;
+}
+
+.interleaving-preframe-line {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-lo);
+}
+
+/* Core's own refusal sentence, told apart by weight — this is the teaching, not an error. */
+.interleaving-refusal {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-hi);
+}
