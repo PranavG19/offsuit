@@ -1,0 +1,53 @@
+{
+  "name": "offsuit",
+  "version": "1.0.0",
+  "description": "A Texas Hold'em trainer that grades every decision you make. Local only.",
+  "main": "dist/main/main.js",
+  "type": "module",
+  "scripts": {
+    "build:main": "tsc -p tsconfig.main.json && tsc -p tsconfig.preload.json && mv dist/main/preload.js dist/main/preload.cjs",
+    "build:renderer": "vite build",
+    "build": "npm run build:main && npm run build:renderer",
+    "dev": "vite",
+    "start": "npm run build && electron .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "npm run build && playwright test",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:full": "npm run typecheck && vitest run && npm run e2e",
+    "dist:mac": "npm run build && electron-builder --mac"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^22.10.2",
+    "electron": "^33.2.1",
+    "electron-builder": "^26.18.0",
+    "jsdom": "^30.0.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  },
+  "license": "MIT",
+  "author": "Pranav Krishnan",
+  "build": {
+    "appId": "io.github.pranavg19.offsuit",
+    "productName": "Offsuit",
+    "files": [
+      "dist/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.card-games",
+      "identity": "-",
+      "hardenedRuntime": false
+    }
+  }
+}
