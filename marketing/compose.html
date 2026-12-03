@@ -1,0 +1,97 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Offsuit marketing cards</title>
+<style>
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;src:url(../src/renderer/fonts/instrument-serif-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;src:url(../src/renderer/fonts/instrument-serif-latin-400-normal.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:900px;overflow:hidden;background:#000}
+.small h2{font-size:72px}
+body{font-family:system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.card{position:relative;width:1600px;height:900px;overflow:hidden;background:var(--floor);color:var(--ink);
+  --ink:#f4f1ea;--soft:#f4f1eacc;--dim:#f4f1ea99;--hair:#ffffff29;--chip:#ffffff14;--shadow:#000000d9;--winline:#ffffff24}
+/* Backdrop: the app's own felt and lamp colours, turned up. */
+.blob{position:absolute;border-radius:50%;filter:blur(110px);opacity:.9}
+.veil{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 40%,#000000b8 100%)}
+.brand{position:absolute;left:72px;top:54px;display:flex;align-items:baseline;gap:14px}
+.brand b{font:italic 400 34px/1 "Instrument Serif",serif;letter-spacing:-.01em}
+.mono{font:500 12px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.index{position:absolute;right:72px;top:64px}
+.foot{position:absolute;left:72px;bottom:54px}
+.foot.r{left:auto;right:72px}
+h1{font:italic 400 168px/.86 "Instrument Serif",serif;letter-spacing:-.035em}
+h2{font:italic 400 84px/.96 "Instrument Serif",serif;letter-spacing:-.03em}
+p.lede{font:400 21px/1.45 system-ui,sans-serif;color:var(--soft);max-width:340px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--hair);background:var(--chip)}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+/* macOS window around a 1280x800 capture. */
+.win{position:absolute;width:1280px;border-radius:13px;overflow:hidden;transform-origin:0 0;
+  box-shadow:0 0 0 1px var(--winline),0 1px 0 0 #ffffff26 inset,0 50px 110px -24px var(--shadow),0 22px 44px -22px var(--shadow)}
+.win .lights{position:absolute;left:20px;top:16px;display:flex;gap:8px;z-index:1}
+.win .lights i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 .5px #0003}
+.win .lights i:nth-child(1){background:#ff5f57}.win .lights i:nth-child(2){background:#febc2e}.win .lights i:nth-child(3){background:#28c840}
+.win img{display:block;width:1280px;height:800px}
+.glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45;background:var(--accent)}
+.tag{position:absolute}
+</style>
+<body>
+<script>
+// One backdrop per card: [colour, left, top, size]. Felt green, lamp amber, slate blue.
+const FELT={accent:"#5fd6a0",floor:"#070d0b",blobs:[["#8a6a3e",-180,-220,760],["#14573f",-120,480,820],["#1c7a57",900,430,820],["#33486e",1050,-260,760],["#17352c",520,120,520]]};
+const CORAL={accent:"#f08a78",floor:"#0e0a0a",blobs:[["#7a3b34",-180,-220,760],["#14573f",-120,480,820],["#33486e",900,430,820],["#8a5a3e",1050,-260,760],["#2a2026",520,120,520]]};
+const SLATE={accent:"#8ab4f8",floor:"#080b11",blobs:[["#33486e",-180,-220,760],["#1c5c7a",-120,480,820],["#14573f",900,430,820],["#4d4a80",1050,-260,760],["#1d2a3d",520,120,520]]};
+const AMBER={accent:"#e9b872",floor:"#0e0b07",blobs:[["#8a6a3e",-180,-220,760],["#5c4a1c",-120,480,820],["#14573f",900,430,820],["#6e3f2f",1050,-260,760],["#2c2418",520,120,520]]};
+const q=new URLSearchParams(location.search), card=q.get("card")||"hero", RAW="raw";
+const el=(h)=>{const d=document.createElement("div");d.innerHTML=h.trim();return d.firstChild};
+function stage(t){const c=el(`<div class="card"></div>`);c.style.setProperty("--accent",t.accent);c.style.setProperty("--floor",t.floor);
+  for(const [col,x,y,s] of t.blobs)c.append(el(`<div class="blob" style="left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${col}"></div>`));
+  c.append(el(`<div class="veil"></div>`));document.body.append(c);return c}
+const win=(shot,x,y,scale)=>el(`<div class="win" style="left:${x}px;top:${y}px;transform:scale(${scale})"><div class="lights"><i></i><i></i><i></i></div><img src="${RAW}/${shot}.png"></div>`);
+const brand=(right)=>`<div class="brand"><b>Offsuit</b><span class="mono">Texas Hold'em trainer</span></div><div class="index mono">${right}</div>`;
+const foot=(l,r)=>`<div class="foot mono">${l}</div><div class="foot r mono">${r}</div>`;
+const pill=(t)=>`<span class="pill"><i></i>${t}</span>`;
+const add=(c,h)=>{const d=document.createElement("div");d.innerHTML=h;c.append(...d.children)};
+const FREE="Free and open source";
+// A headline and a paragraph on the left, one full window on the right.
+function feature(theme,n,title,lede,label,shot,small){
+  const c=stage(theme);if(small)c.classList.add("small");
+  add(c,brand(`0${n} / 05`));
+  add(c,`<div class="tag" style="left:72px;top:236px;width:360px"><h2>${title}</h2><p class="lede" style="margin-top:30px">${lede}</p></div>`);
+  add(c,foot(pill(label),FREE));
+  c.append(el(`<div class="glow" style="left:760px;top:240px;width:620px;height:420px"></div>`));
+  c.append(win(shot,456,106,.86));
+}
+// A headline across the top, two windows side by side below.
+function pair(theme,n,title,lede,labels,shots){
+  const c=stage(theme);
+  add(c,brand(`0${n} / 05`));
+  add(c,`<div class="tag" style="left:72px;top:128px;display:flex;align-items:flex-end;gap:56px"><h2 style="white-space:nowrap">${title}</h2><p class="lede" style="max-width:560px;padding-bottom:8px">${lede}</p></div>`);
+  shots.forEach((s,i)=>{c.append(win(s,72+740*i,290,.559));
+    add(c,`<div class="tag mono" style="left:${72+740*i}px;top:764px;display:flex;align-items:center;gap:8px"><i style="width:8px;height:8px;border-radius:50%;background:var(--accent)"></i>${labels[i]}</div>`)});
+  add(c,foot("",FREE));
+}
+if(card==="hero"){
+  const c=stage(FELT);
+  add(c,brand("Free &nbsp;·&nbsp; Runs on your machine"));
+  add(c,`<div class="tag" style="left:72px;top:250px;width:370px"><h1 style="font-size:150px">Offsuit</h1>
+    <p class="lede" style="margin-top:36px;font-size:23px;max-width:350px">A Texas Hold'em trainer that grades every decision you make.</p></div>`);
+  add(c,foot(pill("Play, get graded, fix the leak"),FREE));
+  c.append(el(`<div class="glow" style="left:760px;top:240px;width:620px;height:420px"></div>`));
+  c.append(win("table-live",456,106,.86));
+}
+else if(card==="verdict") feature(CORAL,1,"Every call<br>gets a price.","The coach grades each decision against the range that bets, not a random hand. You see what the call needed and what you had.","Verdict on a river call","table-verdict");
+else if(card==="leaks") feature(AMBER,2,"Find the leak<br>that costs<br>the most.","Graded hands add up into leaks, ranked by the big blinds they cost. Home points you at the one to fix next.","Home, after 36 hands","home",true);
+else if(card==="drills") pair(FELT,3,"Drill it. Learn it.","Chart drills, pot odds, hand reading and 24 short lessons. Commit to an answer first, then see the method.",["Preflop chart drill","Lesson 15 of 24"],["drill-charts","lesson"]);
+else if(card==="study") pair(SLATE,4,"Do the math.","An equity calculator for a hand, a board and a range. A range editor that saves what you paint and drills you on it.",["Equity calculator","Range editor"],["equity","ranges"]);
+else if(card==="themes"){
+  const c=stage(FELT);
+  add(c,brand("05 / 05"));
+  add(c,`<div class="tag" style="left:72px;top:236px;width:340px"><h2>Four<br>tables.</h2><p class="lede" style="margin-top:30px;max-width:320px">Pick the room you play in. The same hand in each, pocket kings on a king-high flop.</p></div>`);
+  [["table-live","Glass"],["table-dusk","Dusk"],["table-library","Library"],["table-obsidian","Obsidian"]].forEach(([s,name],i)=>{
+    const x=440+560*(i%2), y=104+382*(i>>1);
+    c.append(win(s,x,y,.42));
+    add(c,`<div class="tag mono" style="left:${x}px;top:${y+336+14}px;display:flex;align-items:center;gap:8px"><i style="width:8px;height:8px;border-radius:50%;background:var(--accent)"></i>${name}</div>`)});
+  add(c,foot(pill("Table themes"),""));
+}
+document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>{})))).then(()=>document.body.setAttribute("data-ready","1"));
+</script>
